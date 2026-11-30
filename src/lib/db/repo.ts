@@ -1,3 +1,4 @@
+import type { StoreEvent } from "@/lib/events";
 import type { Order, Product, RestockRequest, Variant } from "@/lib/types";
 import type { CategorySlug } from "@/config/store";
 
@@ -29,6 +30,7 @@ export interface ProductPatch {
   active?: boolean;
   featured?: boolean;
   tags?: string[];
+  images?: Product["images"];
   variants?: { id: string; stock: number }[];
 }
 
@@ -54,8 +56,14 @@ export interface Repo {
   addRestockRequest(req: Omit<RestockRequest, "id" | "createdAt">): Promise<void>;
   listRestockRequests(): Promise<RestockRequest[]>;
 
+  addEvent(event: StoreEvent): Promise<void>;
+  /** Events from `since` on, newest first. `truncated` when there were too many to read. */
+  listEvents(since: string): Promise<{ events: StoreEvent[]; truncated: boolean }>;
+
   /** Store an uploaded image and return its public URL. */
   saveImage(file: { name: string; type: string; bytes: Uint8Array }): Promise<string>;
+  /** Delete an image this store saved. Any other URL is ignored. */
+  deleteImage(url: string): Promise<void>;
 }
 
 export function orderNumber() {

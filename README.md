@@ -39,6 +39,13 @@ Online stock is separate from the shop counter. Every variant has a SKU so the b
 - **The shop's own products are hidden, not deleted.** Demo mode: set `HIDE_SHOP_PRODUCTS = false` in `src/data/seed.ts`. Supabase: Admin → Products, or `update products set active = true where category <> 'korean-earrings';`.
 - An existing Supabase database: run `supabase/korean-earrings.sql` once. A new one gets everything from `schema.sql` + `seed.sql`.
 
+## Photos and analytics (added 30 Nov 2026)
+
+- **Photo check screen:** picking a photo opens a square crop screen (drag, pinch, zoom, straighten, rotate, mirror, brightness). Nothing uploads until **Upload photo** is pressed. Photos can be re-cropped before publishing, and added, removed or made the cover afterwards (Admin → Products → a product).
+- **Where photos live:** Supabase Storage, public bucket `products`, under `YYYY-MM/<random id>`. The product row stores the URL. Demo mode uses `.data/uploads`. Files removed before publishing are deleted; photos removed from a published product stay in storage because old orders may show them.
+- **Analytics:** Admin → Analytics. Run `supabase/analytics.sql` once on an existing database. Events are anonymous (random ids, no names, numbers or IPs). Visits made while logged into admin, and bots, are not counted. The page reads up to 50,000 events per request.
+- **Wishlist:** heart on products, `/wishlist`, saved on the shopper's phone.
+
 ## Run it locally
 
 ```bash

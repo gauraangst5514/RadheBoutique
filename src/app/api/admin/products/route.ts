@@ -11,7 +11,7 @@ const schema = z.object({
   mrp: z.number().min(0).max(100000).nullable().optional(),
   description: z.string().trim().max(800).default(""),
   tags: z.array(z.string().trim().min(1).max(30)).max(5).default([]),
-  images: z.array(z.object({ url: z.string().min(1), kind: z.enum(["photo", "cutout", "lifestyle"]), alt: z.string().optional() })).max(10),
+  images: z.array(z.object({ url: z.string().min(1), kind: z.enum(["photo", "cutout", "lifestyle"]), alt: z.string().optional() })).max(12), // 6 photos, each with a cut-out
   variants: z
     .array(z.object({ name: z.string().trim().min(1).max(30), swatch: z.string().nullable().optional(), stock: z.number().int().min(0).max(9999) }))
     .min(1)

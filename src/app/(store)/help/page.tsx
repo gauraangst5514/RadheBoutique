@@ -30,6 +30,13 @@ export default function Help() {
         </p>
       </section>
 
+      <section id="privacy" className="mt-8">
+        <h2 className="m-0 text-xl font-bold">Privacy</h2>
+        <p className="text-[15px] leading-relaxed text-[#4A2A36]">
+          To improve the shop we count visits, product views, wishlist and cart taps, and which checkout step people reach. These are linked to a random ID kept in your browser, not to your name or number.
+        </p>
+      </section>
+
       <a href={waLink("Hi Radhe Boutique, I need help with my order.")} className="mt-8 inline-flex rounded-full bg-ink px-6 py-3.5 font-bold text-cream no-underline">
         Ask us on WhatsApp ({store.phoneDisplay})
       </a>

@@ -1,3 +1,4 @@
+import { Tracker } from "@/components/Tracker";
 import type { Metadata, Viewport } from "next";
 import { store } from "@/config/store";
 import "./globals.css";
@@ -45,7 +46,7 @@ export const viewport: Viewport = { themeColor: "#FFF7F2" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN">
-      <body>{children}</body>
+      <body>{children}<Tracker /></body>
     </html>
   );
 }

@@ -1,8 +1,8 @@
 import type { Product, ProductImage } from "@/lib/types";
 
-/** Shows the product's best image: a cut-out on brand pink (studio look) if there is one, else the photo. */
+/** The cover is the first image. New products put the cut-out first; the admin can change the order. */
 export function pickImage(p: Pick<Product, "images">): ProductImage | null {
-  return p.images.find((i) => i.kind === "cutout") ?? p.images.find((i) => i.kind === "photo") ?? p.images[0] ?? null;
+  return p.images[0] ?? null;
 }
 
 export function ProductImg({ p, img, className = "" }: { p: Pick<Product, "images" | "name">; img?: ProductImage | null; className?: string }) {

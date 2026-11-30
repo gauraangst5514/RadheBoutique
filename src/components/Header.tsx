@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { categories, store } from "@/config/store";
 import { cartCount, useCart } from "@/lib/cart";
-import { CartIcon, CloseIcon, MenuIcon } from "@/components/icons";
+import { CartIcon, CloseIcon, HeartIcon, MenuIcon } from "@/components/icons";
 
 export function Header() {
   const items = useCart((s) => s.items);
@@ -32,6 +32,9 @@ export function Header() {
             </Link>
           ))}
         </nav>
+        <Link href="/wishlist" aria-label="Wishlist" className="flex size-11 items-center justify-center rounded-full">
+          <HeartIcon />
+        </Link>
         <Link href="/cart" aria-label={`Cart, ${count} items`} className="relative flex size-11 items-center justify-center rounded-full">
           <CartIcon />
           {count > 0 && (

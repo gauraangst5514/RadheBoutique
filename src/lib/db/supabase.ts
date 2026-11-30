@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { StoreEvent } from "@/lib/events";
 import type { Order, Product, RestockRequest, Variant } from "@/lib/types";
 import { orderNumber, type Repo } from "./repo";
 import { supabaseKey, supabaseUrl } from "./env";
@@ -62,7 +63,7 @@ function toOrder(r: any): Order {
     razorpayOrderId: r.razorpay_order_id,
     razorpayPaymentId: r.razorpay_payment_id,
     note: r.note,
-    createdAt: r.created_at,
+    createdAt: new Date(r.created_at).toISOString(),
   };
 }
 function check<T>(res: { data: T; error: any }): T {
@@ -209,11 +210,37 @@ export const supabaseRepo: Repo = {
     return rows.map((r): RestockRequest => ({ id: r.id, productId: r.product_id, variantId: r.variant_id, phone: r.phone, createdAt: r.created_at }));
   },
 
+  async addEvent(e) {
+    const { productId, ...rest } = e;
+    check(await sb().from("events").insert({ ...rest, product_id: productId ?? null }));
+  },
+
+  async listEvents(since) {
+    const PAGE = 1000; // Supabase returns at most 1000 rows per request
+    const MAX = 50_000;
+    const events: StoreEvent[] = [];
+    while (events.length < MAX) {
+      const rows = check(
+        await sb().from("events").select("*").gte("ts", since).order("id", { ascending: false }).range(events.length, events.length + PAGE - 1),
+      ) as any[];
+      events.push(...rows.map((r): StoreEvent => ({ ts: new Date(r.ts).toISOString(), visitor: r.visitor, session: r.session, type: r.type, path: r.path, productId: r.product_id, detail: r.detail, source: r.source, device: r.device })));
+      if (rows.length < PAGE) return { events, truncated: false };
+    }
+    return { events, truncated: true };
+  },
+
   async saveImage(file) {
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
     const key = `${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
     const { error } = await sb().storage.from(BUCKET).upload(key, file.bytes, { contentType: file.type, upsert: false });
     if (error) throw new Error(error.message);
     return sb().storage.from(BUCKET).getPublicUrl(key).data.publicUrl;
+  },
+
+  async deleteImage(url) {
+    const prefix = sb().storage.from(BUCKET).getPublicUrl("").data.publicUrl;
+    if (!url.startsWith(prefix)) return;
+    const { error } = await sb().storage.from(BUCKET).remove([url.slice(prefix.length).replace(/^\//, "")]);
+    if (error) throw new Error(error.message);
   },
 };

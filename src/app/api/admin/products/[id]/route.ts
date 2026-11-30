@@ -10,6 +10,7 @@ const schema = z.object({
   description: z.string().trim().max(800).optional(),
   active: z.boolean().optional(),
   featured: z.boolean().optional(),
+  images: z.array(z.object({ url: z.string().min(1), kind: z.enum(["photo", "cutout", "lifestyle"]), alt: z.string().optional() })).max(12).optional(),
   variants: z.array(z.object({ id: z.string().min(1), stock: z.number().int().min(0).max(9999) })).optional(),
 });
 

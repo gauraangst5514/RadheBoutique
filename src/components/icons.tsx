@@ -46,3 +46,6 @@ export const PlayIcon = ({ size = 16 }: P) => (
 export const TrashIcon = ({ size = 18 }: P) => (
   <svg {...base(size)} strokeWidth={2}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
 );
+export const HeartIcon = ({ size = 21, filled = false }: P & { filled?: boolean }) => (
+  <svg {...base(size)} strokeWidth={2} fill={filled ? "currentColor" : "none"}><path d="M12 20s-7.5-4.6-9-9.3C2 7.4 4.2 5 7 5c2 0 3.7 1.2 5 3 1.3-1.8 3-3 5-3 2.8 0 5 2.4 4 5.7C19.500 15.400 12 20 12 20z" /></svg>
+);

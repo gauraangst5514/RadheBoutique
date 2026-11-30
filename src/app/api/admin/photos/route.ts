@@ -1,10 +1,26 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { removeBackground } from "@/lib/pipeline";
 import type { ProductImage } from "@/lib/types";
 
 export const maxDuration = 60;
+
+const removal = z.object({ urls: z.array(z.string().min(1)).min(1).max(12) });
+
+/** Delete uploads that were removed before publishing. Files any product still uses are kept. */
+export async function DELETE(req: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: "Please log in again" }, { status: 401 });
+  const parsed = removal.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "No photos" }, { status: 400 });
+  const used = new Set(
+    (await db.listProducts({ includeInactive: true })).flatMap((p) => [...p.images.map((i) => i.url), p.tryOnImage, ...p.variants.map((v) => v.tryOnImage)]),
+  );
+  const unused = parsed.data.urls.filter((u) => !used.has(u));
+  for (const url of unused) await db.deleteImage(url);
+  return NextResponse.json({ deleted: unused.length });
+}
 
 /**
  * Upload ONE photo (the phone resizes it first). Returns the stored images:

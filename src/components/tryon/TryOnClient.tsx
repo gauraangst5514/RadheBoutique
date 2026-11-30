@@ -6,6 +6,7 @@ import type { Product } from "@/lib/types";
 import { rupees } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
 import { pickImage } from "@/components/ProductImg";
+import { track } from "@/lib/track";
 import { CloseIcon } from "@/components/icons";
 import { OverlayState, coverMap, drawFrame, loadFaceTracker, type TryOnKind } from "./engine";
 
@@ -20,6 +21,7 @@ export interface TryOnOption {
 }
 
 export function TryOnClient({ product, kind, options, initialVariant }: { product: Product; kind: TryOnKind; options: TryOnOption[]; initialVariant?: string }) {
+  useEffect(() => track("tryon_open", { productId: product.id }), [product.id]);
   const add = useCart((s) => s.add);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);

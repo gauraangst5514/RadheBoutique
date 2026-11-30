@@ -3,12 +3,13 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import { seedProducts } from "@/data/seed";
+import type { StoreEvent } from "@/lib/events";
 import type { Order, Product, RestockRequest } from "@/lib/types";
 import { orderNumber, type NewProductInput, type ProductPatch, type Repo, type StockLine } from "./repo";
 
 /**
  * File-backed store for local development and demos (no Supabase keys).
- * Data lives in .data/db.json; uploads go to public/uploads.
+ * Data lives in .data/db.json; uploads go to .data/uploads.
  * Not for production: serverless hosts have read-only, non-shared disks.
  */
 interface Db {
@@ -19,6 +20,7 @@ interface Db {
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
+const EVENTS_FILE = path.join(DATA_DIR, "events.jsonl");
 let queue: Promise<unknown> = Promise.resolve();
 
 async function load(): Promise<Db> {
@@ -175,6 +177,17 @@ export const localRepo: Repo = {
     return db.restock;
   },
 
+  async addEvent(event) {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.appendFile(EVENTS_FILE, JSON.stringify(event) + "\n");
+  },
+
+  async listEvents(since) {
+    const text = await fs.readFile(EVENTS_FILE, "utf8").catch(() => "");
+    const events = text.split("\n").filter(Boolean).map((l) => JSON.parse(l) as StoreEvent).filter((e) => e.ts >= since);
+    return { events: events.reverse(), truncated: false };
+  },
+
   async saveImage(file) {
     const dir = path.join(DATA_DIR, "uploads");
     await fs.mkdir(dir, { recursive: true });
@@ -182,5 +195,10 @@ export const localRepo: Repo = {
     const name = `${randomUUID()}.${ext}`;
     await fs.writeFile(path.join(dir, name), file.bytes);
     return `/api/uploads/${name}`;
+  },
+
+  async deleteImage(url) {
+    const name = url.match(/^\/api\/uploads\/([a-z0-9-]+\.[a-z0-9]+)$/i)?.[1];
+    if (name) await fs.rm(path.join(DATA_DIR, "uploads", name), { force: true });
   },
 };

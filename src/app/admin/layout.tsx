@@ -16,6 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <nav aria-label="Admin" className="no-scrollbar -mx-2 flex w-full gap-1 overflow-x-auto text-sm font-bold md:mx-0 md:ml-auto md:w-auto">
               <Link href="/admin" className="rounded-full px-3 py-2.5 no-underline hover:bg-blush">Orders</Link>
               <Link href="/admin/products" className="rounded-full px-3 py-2.5 no-underline hover:bg-blush">Products</Link>
+              <Link href="/admin/analytics" className="rounded-full px-3 py-2.5 no-underline hover:bg-blush">Analytics</Link>
               <Link href="/admin/restock" className="rounded-full px-3 py-2.5 no-underline hover:bg-blush">Restock</Link>
               <Link href="/" className="rounded-full px-3 py-2.5 no-underline hover:bg-blush">Site</Link>
               <LogoutButton />

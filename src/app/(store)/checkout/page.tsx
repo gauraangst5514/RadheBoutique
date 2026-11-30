@@ -4,6 +4,8 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
+import { track } from "@/lib/track";
+import { FIELDS } from "@/lib/analytics";
 import { computeTotals, rupees } from "@/lib/pricing";
 import type { PaymentMethod } from "@/lib/types";
 
@@ -65,6 +67,7 @@ export default function CheckoutPage() {
     setBusy(true);
     setError(null);
     setErrors({});
+    track("checkout_submit", { detail: method });
     try {
       localStorage.setItem("rb-address", JSON.stringify({ ...form }));
     } catch {}
@@ -75,6 +78,7 @@ export default function CheckoutPage() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      track("checkout_error", { detail: String(res.status) });
       setBusy(false);
       if (data.issues) {
         const fe: Partial<Record<Field, string>> = {};
@@ -86,6 +90,7 @@ export default function CheckoutPage() {
     }
 
     if (method === "whatsapp") {
+      track("order_placed", { detail: "whatsapp" });
       clear();
       window.location.href = data.whatsappUrl;
       return;
@@ -113,6 +118,7 @@ export default function CheckoutPage() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ orderId: data.orderId, ...resp }),
         });
+        track("order_placed", { detail: "razorpay" });
         clear();
         router.push(`/order/${data.orderId}${v.ok ? "" : "?verify=pending"}`);
       },
@@ -130,18 +136,26 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto grid max-w-[1100px] gap-8 px-4 pt-6 md:grid-cols-[1fr_360px] md:px-6 md:pt-10">
       {online && <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />}
-      <form id="checkout-form" onSubmit={placeOrder} className="flex flex-col gap-6" noValidate>
+      <form
+        id="checkout-form"
+        onSubmit={placeOrder}
+        onBlur={(e) => {
+          // Which field they reached (never what they typed), to see where people give up.
+          const el = e.target as unknown as HTMLInputElement;
+          const field = el.closest<HTMLElement>("[data-field]")?.dataset.field;
+          if (field && FIELDS.includes(field) && el.value) track("checkout_field", { detail: field });
+        }} className="flex flex-col gap-6" noValidate>
         <h1 className="font-display m-0 text-[44px] leading-none md:text-[64px]">CHECKOUT</h1>
 
         <fieldset className="m-0 grid gap-3 border-0 p-0 md:grid-cols-2">
           <legend className="mb-3 text-lg font-bold">Delivery details</legend>
-          <F label="Full name" err={errors.name} className="md:col-span-2"><input autoComplete="name" required value={form.name} onChange={set("name")} className={input} /></F>
-          <F label="Mobile number" err={errors.phone}><input autoComplete="tel-national" inputMode="numeric" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "").slice(-10) })} className={input} placeholder="10 digits" /></F>
-          <F label="Email (optional)" err={errors.email}><input type="email" autoComplete="email" value={form.email} onChange={set("email")} className={input} /></F>
-          <F label="Address" err={errors.address} className="md:col-span-2"><textarea autoComplete="street-address" required rows={3} value={form.address} onChange={set("address")} className={`${input} py-3`} placeholder="House / flat, building, street, area" /></F>
-          <F label="City" err={errors.city}><input autoComplete="address-level2" required value={form.city} onChange={set("city")} className={input} /></F>
-          <F label="Pincode" err={errors.pincode}><input autoComplete="postal-code" inputMode="numeric" required value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })} className={input} /></F>
-          <F label="State" err={errors.state} className="md:col-span-2">
+          <F field="name" label="Full name" err={errors.name} className="md:col-span-2"><input autoComplete="name" required value={form.name} onChange={set("name")} className={input} /></F>
+          <F field="phone" label="Mobile number" err={errors.phone}><input autoComplete="tel-national" inputMode="numeric" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "").slice(-10) })} className={input} placeholder="10 digits" /></F>
+          <F field="email" label="Email (optional)" err={errors.email}><input type="email" autoComplete="email" value={form.email} onChange={set("email")} className={input} /></F>
+          <F field="address" label="Address" err={errors.address} className="md:col-span-2"><textarea autoComplete="street-address" required rows={3} value={form.address} onChange={set("address")} className={`${input} py-3`} placeholder="House / flat, building, street, area" /></F>
+          <F field="city" label="City" err={errors.city}><input autoComplete="address-level2" required value={form.city} onChange={set("city")} className={input} /></F>
+          <F field="pincode" label="Pincode" err={errors.pincode}><input autoComplete="postal-code" inputMode="numeric" required value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })} className={input} /></F>
+          <F field="state" label="State" err={errors.state} className="md:col-span-2">
             <select autoComplete="address-level1" value={form.state} onChange={set("state")} className={input}>
               {STATES.map((s) => <option key={s}>{s}</option>)}
             </select>
@@ -186,9 +200,9 @@ export default function CheckoutPage() {
   );
 }
 
-function F({ label, err, className = "", children }: { label: string; err?: string; className?: string; children: React.ReactNode }) {
+function F({ field, label, err, className = "", children }: { field: string; label: string; err?: string; className?: string; children: React.ReactNode }) {
   return (
-    <label className={`flex flex-col gap-1.5 ${className}`}>
+    <label data-field={field} className={`flex flex-col gap-1.5 ${className}`}>
       <span className="text-sm font-bold">{label}</span>
       {children}
       {err && <span className="text-sm font-bold text-bad">{err}</span>}

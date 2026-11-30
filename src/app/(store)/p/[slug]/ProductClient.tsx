@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { categoryName } from "@/config/store";
 import type { Product } from "@/lib/types";
 import { rupees } from "@/lib/pricing";
 import { stockLabel } from "@/lib/stock";
 import { useCart } from "@/lib/cart";
+import { track } from "@/lib/track";
+import { WishButton } from "@/components/WishButton";
 import { waLink, waProductText } from "@/lib/whatsapp";
 import { ProductImg, pickImage } from "@/components/ProductImg";
 import { TryOnIcon } from "@/components/icons";
@@ -30,6 +32,8 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
   const inStock = Boolean(v && v.stock > 0);
   const images = p.images.length ? p.images : [];
   const main = images[img] ?? null;
+
+  useEffect(() => track("product_view", { productId: p.id }), [p.id]);
 
   function addToCart(goToCart = false) {
     if (!v) return;
@@ -61,6 +65,7 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
       body: JSON.stringify({ productId: p.id, variantId: v.id, phone }),
     });
     setNotify(res.ok ? "done" : "error");
+    if (res.ok) track("restock_request", { productId: p.id });
   }
 
   const pageUrl = `${siteUrl}/p/${p.slug}`;
@@ -71,6 +76,7 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
       <div className="flex flex-col gap-2.5">
         <div className="pd-img group relative aspect-square overflow-hidden rounded-[26px] bg-[#F3E7DF]">
           <ProductImg p={p} img={main} className="size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110" />
+          <WishButton item={{ productId: p.id, slug: p.slug, name: p.name, price: p.price, image: pickImage(p)?.url ?? null }} className="absolute bottom-3 right-3 z-10" />
           <span aria-hidden className="lady-twinkle pointer-events-none absolute right-4 top-4 text-2xl text-gold">✦</span>
           <span aria-hidden className="lady-twinkle pointer-events-none absolute bottom-6 right-10 text-lg text-white" style={{ animationDelay: "-1.2s" }}>✦</span>
           <span aria-hidden className="lady-twinkle pointer-events-none absolute bottom-12 left-6 text-xl text-pink" style={{ animationDelay: "-2s" }}>✦</span>
@@ -158,6 +164,7 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
               </button>
             </div>
             <a
+              onClick={() => track("whatsapp_product", { productId: p.id })}
               href={waLink(waProductText(p.name, p.variants.length > 1 ? v!.name : null, p.price, pageUrl))}
               className="flex min-h-[50px] items-center justify-center rounded-full bg-ink text-[15px] font-bold text-cream no-underline"
             >

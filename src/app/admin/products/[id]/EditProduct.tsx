@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/lib/types";
 import { ProductImg } from "@/components/ProductImg";
+import { ProductPhotos } from "./ProductPhotos";
 
 export function EditProduct({ product: p }: { product: Product }) {
   const router = useRouter();
@@ -61,6 +62,8 @@ export function EditProduct({ product: p }: { product: Product }) {
           </span>
         </div>
       </div>
+
+      <ProductPhotos id={p.id} name={p.name} initial={p.images} />
 
       <label className="flex flex-col gap-1.5"><span className="text-sm font-bold">Name</span><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={input} /></label>
       <label className="flex flex-col gap-1.5">
