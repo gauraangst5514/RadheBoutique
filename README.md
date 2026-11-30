@@ -55,6 +55,12 @@ Online stock is separate from the shop counter. Every variant has a SKU so the b
 - **Returns:** only damaged products are replaced, reported within 24 hours of delivery (Help page).
 - Run `supabase/features.sql` once on an existing database for offers and reviews.
 
+## Fixes (30 Nov 2026)
+
+- Menus list only categories that have products (refreshed within about a minute).
+- Admin login locks for 15 minutes after 5 wrong tries from one connection (100 in total). Run `supabase/security.sql` once; without it the count is kept per server instance only.
+- Admin → Products has **Copy into our storage** for photos still on the supplier's site.
+
 ## Run it locally
 
 ```bash

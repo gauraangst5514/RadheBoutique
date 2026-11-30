@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { categories, store } from "@/config/store";
+import { store, type categories as allCategories } from "@/config/store";
 import { waLink } from "@/lib/whatsapp";
 
-export function Footer() {
+export function Footer({ categories }: { categories: typeof allCategories }) {
   return (
     <footer className="relative mt-24 bg-ink text-[#FBE8EF]">
       {/* jhumkas hanging from the top edge */}

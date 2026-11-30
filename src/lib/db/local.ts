@@ -19,6 +19,7 @@ interface Db {
   coupons?: Coupon[];
   reviews?: Review[];
   reviewBans?: string[];
+  loginFails?: { key: string; at: string }[];
 }
 
 const DATA_DIR = path.join(process.cwd(), ".data");
@@ -222,6 +223,13 @@ export const localRepo: Repo = {
       db.reviewBans.push(phone);
       for (const r of db.reviews ?? []) if (r.phone === phone) r.hidden = true;
     });
+  },
+
+  async listLoginFails(since) {
+    return ((await load()).loginFails ?? []).filter((f) => f.at >= since).map((f) => f.key);
+  },
+  async addLoginFail(key) {
+    await tx((db) => void (db.loginFails ??= []).push({ key, at: new Date().toISOString() }));
   },
 
   async addEvent(event) {

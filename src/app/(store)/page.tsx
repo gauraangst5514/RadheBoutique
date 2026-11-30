@@ -168,7 +168,7 @@ export default async function Home() {
       {featured.length > 0 && (
         <section className="mx-auto max-w-[1320px] px-4 pt-12 md:px-6 md:pt-14">
           <div data-reveal className="mb-5 flex items-end justify-between md:mb-7">
-            <h2 className="font-display m-0 text-[40px] leading-none md:text-[64px]">INSTAGRAM PE HIT</h2>
+            <h2 className="font-display m-0 text-[40px] leading-none md:text-[64px]">TRENDING NOW</h2>
             <Link href="/shop" className="text-sm font-bold md:text-[15px]">View all</Link>
           </div>
           <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-[22px]">

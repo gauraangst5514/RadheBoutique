@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { categories } from "@/config/store";
+import { liveCategories } from "@/lib/live-categories";
 import { ProductSearch } from "./ProductSearch";
 import { InStoreOnly } from "@/components/InStoreOnly";
 import { PageBanner } from "@/components/motion/PageBanner";
 import type { Product } from "@/lib/types";
 
-export function ShopGrid({ title, products, active }: { title: string; products: Product[]; active?: string }) {
+export async function ShopGrid({ title, products, active }: { title: string; products: Product[]; active?: string }) {
+  const menu = await liveCategories();
   return (
     <div className="mx-auto max-w-[1320px] px-4 pt-6 md:px-6 md:pt-10">
       <PageBanner
@@ -17,7 +19,7 @@ export function ShopGrid({ title, products, active }: { title: string; products:
         <Link href="/shop" className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold no-underline ${!active ? "bg-ink text-cream" : "border border-[#E5CCD5] bg-paper"}`}>
           All
         </Link>
-        {categories.map((c) => (
+        {menu.map((c) => (
           <Link
             key={c.slug}
             href={`/shop/${c.slug}`}

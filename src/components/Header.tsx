@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { categories, store } from "@/config/store";
+import { store, type categories as allCategories } from "@/config/store";
 import { cartCount, useCart } from "@/lib/cart";
 import { CartIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/icons";
 
-export function Header() {
+export function Header({ categories }: { categories: typeof allCategories }) {
   const items = useCart((s) => s.items);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);

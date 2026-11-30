@@ -73,6 +73,10 @@ export interface Repo {
   /** Banning also hides everything that number has posted. Unbanning leaves those hidden. */
   setReviewBan(phone: string, banned: boolean): Promise<void>;
 
+  /** Connection keys of wrong admin password tries since `since`. */
+  listLoginFails(since: string): Promise<string[]>;
+  addLoginFail(key: string): Promise<void>;
+
   addEvent(event: StoreEvent): Promise<void>;
   /** Events from `since` on, newest first. `truncated` when there were too many to read. */
   listEvents(since: string): Promise<{ events: StoreEvent[]; truncated: boolean }>;

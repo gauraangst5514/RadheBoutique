@@ -274,6 +274,13 @@ export const supabaseRepo: Repo = {
     check(await sb().from("reviews").update({ hidden: true }).eq("phone", phone));
   },
 
+  async listLoginFails(since) {
+    return (check(await sb().from("login_fails").select("key").gte("at", since).limit(200)) as any[]).map((r) => r.key as string);
+  },
+  async addLoginFail(key) {
+    check(await sb().from("login_fails").insert({ key }));
+  },
+
   async addEvent(e) {
     const { productId, ...rest } = e;
     check(await sb().from("events").insert({ ...rest, product_id: productId ?? null }));

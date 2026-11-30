@@ -1,13 +1,15 @@
+import { liveCategories } from "@/lib/live-categories";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 
-export default function StoreLayout({ children }: { children: React.ReactNode }) {
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  const menu = await liveCategories();
   return (
     <>
-      <Header />
+      <Header categories={menu} />
       <main>{children}</main>
-      <Footer />
+      <Footer categories={menu} />
       <RevealOnScroll />
     </>
   );

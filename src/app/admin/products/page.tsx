@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ImportPhotos } from "./ImportPhotos";
 import { ProductsManager } from "./ProductsManager";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
           + Add product
         </Link>
       </div>
+      <ImportPhotos count={products.filter((x) => x.images.some((i) => i.url.startsWith("https://cdn.shopify.com/"))).length} />
       <ProductsManager products={products} initialFilter={filter === "attention" ? "attention" : "all"} />
     </div>
   );
