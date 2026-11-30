@@ -83,6 +83,7 @@ export interface Order {
   shipping: number;
   codFee: number;
   total: number;
+  coupon?: string | null;
   paymentMethod: PaymentMethod;
   status: OrderStatus;
   stockApplied: boolean;
@@ -104,5 +105,33 @@ export interface RestockRequest {
   productId: string;
   variantId: string;
   phone: string;
+  createdAt: string;
+}
+
+export interface Coupon {
+  code: string;
+  kind: "percent" | "flat" | "shipping";
+  value: number;
+  minOrder: number;
+  maxDiscount: number | null;
+  maxUses: number | null;
+  oncePerPhone: boolean;
+  expiresOn: string | null; // YYYY-MM-DD, last valid day (India)
+  showOnSite: boolean;
+  active: boolean;
+  createdAt: string;
+}
+
+export type AppliedCoupon = Pick<Coupon, "code" | "kind" | "value" | "minOrder" | "maxDiscount">;
+
+export interface Review {
+  id: string;
+  productId: string;
+  name: string;
+  phone: string; // never sent to the storefront
+  rating: number;
+  body: string;
+  verified: boolean;
+  hidden: boolean;
   createdAt: string;
 }

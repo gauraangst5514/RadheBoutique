@@ -153,6 +153,7 @@ export function analyse(events: StoreEvent[], orders: Order[], products: Product
     checkoutStops,
     products: stats,
     daily,
+    searches: counts(events.filter((e) => e.type === "search" && e.detail).map((e) => e.detail!)),
     sources: counts(sessions.map((s) => s[0].source || "direct")),
     devices: counts(sessions.map((s) => s[0].device || "phone")),
     insights: insights(stats, funnel),

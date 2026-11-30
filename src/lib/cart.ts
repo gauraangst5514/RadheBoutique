@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CategorySlug } from "@/config/store";
+import type { AppliedCoupon } from "@/lib/types";
 import { track } from "@/lib/track";
 
 export interface CartItem {
@@ -19,6 +20,8 @@ export interface CartItem {
 
 interface CartState {
   items: CartItem[];
+  coupon: AppliedCoupon | null;
+  setCoupon: (coupon: AppliedCoupon | null) => void;
   add: (item: Omit<CartItem, "qty">, qty?: number) => void;
   setQty: (variantId: string, qty: number) => void;
   remove: (variantId: string) => void;
@@ -29,6 +32,8 @@ export const useCart = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      coupon: null,
+      setCoupon: (coupon) => set({ coupon }),
       add: (item, qty = 1) => {
         track("cart_add", { productId: item.productId });
         set((s) => {
@@ -55,7 +60,7 @@ export const useCart = create<CartState>()(
           if (gone) track("cart_remove", { productId: gone.productId });
           return { items: s.items.filter((i) => i.variantId !== variantId) };
         }),
-      clear: () => set({ items: [] }),
+      clear: () => set({ items: [], coupon: null }),
     }),
     { name: "rb-cart-v1" },
   ),

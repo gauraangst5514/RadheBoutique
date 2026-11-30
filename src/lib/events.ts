@@ -13,6 +13,7 @@ export const EVENT_TYPES = [
   "checkout_submit",
   "checkout_error",
   "order_placed",
+  "search", // detail = what was searched
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

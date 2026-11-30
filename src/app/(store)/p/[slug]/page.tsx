@@ -9,6 +9,8 @@ import { categoryName } from "@/config/store";
 import { ProductCard } from "@/components/ProductCard";
 import { pickImage } from "@/components/ProductImg";
 import { ProductClient } from "./ProductClient";
+import { Reviews } from "@/components/Reviews";
+import { goesWith } from "@/lib/suggest";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +37,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const p = await db.getProductBySlug(slug);
   if (!p || !p.active) notFound();
-  const related = (await db.listProducts({ category: p.category })).filter((x) => x.id !== p.id).slice(0, 4);
+  const [all, orders, reviews] = await Promise.all([db.listProducts(), db.listOrders(500), db.listReviews({ productId: p.id }).catch(() => [])]);
+  const related = goesWith([p], all, orders);
   const site = siteUrl(await headers());
   const inStock = p.variants.some((v) => v.stock > 0);
   const ld = [
@@ -81,9 +84,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
       <JsonLd data={ld} />
       <ProductClient product={p} siteUrl={site} />
+      {/* phone numbers stay on the server */}
+      <Reviews key={p.id} productId={p.id} initial={reviews.map(({ name, rating, body, verified, createdAt }) => ({ name, rating, body, verified, createdAt }))} />
       {related.length > 0 && (
         <section className="mt-16">
-          <h2 className="font-display m-0 mb-5 text-[34px] leading-none md:text-[48px]">COMPLETE THE LOOK</h2>
+          <h2 className="font-display m-0 mb-5 text-[34px] leading-none md:text-[48px]">GOES WELL WITH</h2>
           <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-[22px]">
             {related.map((r) => (
               <ProductCard key={r.id} p={r} />

@@ -19,8 +19,9 @@ export default function Help() {
 
       <section id="returns" className="mt-8">
         <h2 className="m-0 text-xl font-bold">Returns</h2>
-        {/* TODO: write the shop's return policy */}
-        <p className="text-[15px] leading-relaxed text-[#4A2A36]">[Return policy to be added by the shop.]</p>
+        <p className="text-[15px] leading-relaxed text-[#4A2A36]">
+          We replace a product only if it is damaged. There are no other returns, exchanges or refunds. If yours arrives damaged, message us on WhatsApp within 24 hours of delivery with your order number and a photo of the damage.
+        </p>
       </section>
 
       <section id="care" className="mt-8">
@@ -33,7 +34,7 @@ export default function Help() {
       <section id="privacy" className="mt-8">
         <h2 className="m-0 text-xl font-bold">Privacy</h2>
         <p className="text-[15px] leading-relaxed text-[#4A2A36]">
-          To improve the shop we count visits, product views, wishlist and cart taps, and which checkout step people reach. These are linked to a random ID kept in your browser, not to your name or number.
+          To improve the shop we count visits, product views, wishlist and cart taps, and which checkout step people reach. These are linked to a random ID kept in your browser, not to your name or number. We also count what is typed in the search box. If you post a review, your name is shown with it; your mobile number is kept private.
         </p>
       </section>
 

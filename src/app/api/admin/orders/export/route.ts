@@ -10,7 +10,7 @@ export async function GET() {
     // Quote everything; neutralise spreadsheet formulas.
     return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
   };
-  const head = ["Order", "Date (IST)", "Status", "Payment", "Name", "Phone", "Address", "City", "State", "Pincode", "Items", "Subtotal", "Discount", "Shipping", "Total"];
+  const head = ["Order", "Date (IST)", "Status", "Payment", "Name", "Phone", "Address", "City", "State", "Pincode", "Items", "Subtotal", "Discount", "Shipping", "Total", "Coupon"];
   const rows = orders.map((o) => [
     o.number,
     new Date(o.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
@@ -27,6 +27,7 @@ export async function GET() {
     o.discount,
     o.shipping,
     o.total,
+    o.coupon,
   ]);
   const csv = "﻿" + [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
   const date = new Date().toISOString().slice(0, 10);

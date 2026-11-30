@@ -18,10 +18,10 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ error: "Please check your details.", issues }, { status: 400 });
   }
-  const { lines, method, customer } = parsed.data;
+  const { lines, method, customer, coupon } = parsed.data;
 
   try {
-    const { items, totals } = await priceCart(lines, method);
+    const { items, totals } = await priceCart(lines, method, coupon, customer.phone);
     const base = {
       items,
       subtotal: totals.subtotal,
@@ -29,6 +29,7 @@ export async function POST(req: Request) {
       shipping: totals.shipping,
       codFee: totals.codFee,
       total: totals.total,
+      coupon: totals.couponApplied,
       paymentMethod: method,
       customer: { ...customer, email: customer.email || undefined },
     };
@@ -69,7 +70,8 @@ export async function POST(req: Request) {
     const text =
       `Hi Radhe Boutique! Order ${order.number}\n` +
       items.map((i) => `• ${i.name} (${i.variantName}) × ${i.qty} – ${rupees(i.unitPrice * i.qty)}${link(i.productId)}`).join("\n") +
-      (totals.discount ? `\nCombo discount: −${rupees(totals.discount)}` : "") +
+      (totals.discount - totals.couponDiscount ? `\nCombo discount: −${rupees(totals.discount - totals.couponDiscount)}` : "") +
+      (totals.couponApplied ? `\nCode ${totals.couponApplied}${totals.couponDiscount ? `: −${rupees(totals.couponDiscount)}` : ": free shipping"}` : "") +
       `\nShipping: ${totals.shipping ? rupees(totals.shipping) : "Free"}` +
       `\nTotal: ${rupees(totals.total)}\n\n${customer.name}, ${customer.phone}\n${customer.address}, ${customer.city}, ${customer.state} ${customer.pincode}`;
     return NextResponse.json({ orderId: order.id, whatsappUrl: waLink(text) });

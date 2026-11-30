@@ -53,7 +53,7 @@ export function OrderCard({ order: o }: { order: Order }) {
         <span>
           <strong>{o.customer.name}</strong> · <a href={`tel:${phone}`}>{phone}</a> · {o.customer.city} {o.customer.pincode}
         </span>
-        <span className="font-bold">{rupees(o.total)}</span>
+        <span className="font-bold">{rupees(o.total)}{o.coupon && <span className="text-ok"> · {o.coupon}</span>}</span>
       </div>
       <details className="text-sm text-[#4A2A36]">
         <summary className="cursor-pointer">Address</summary>

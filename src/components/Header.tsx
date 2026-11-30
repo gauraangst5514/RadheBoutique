@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { categories, store } from "@/config/store";
 import { cartCount, useCart } from "@/lib/cart";
-import { CartIcon, CloseIcon, HeartIcon, MenuIcon } from "@/components/icons";
+import { CartIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/icons";
 
 export function Header() {
   const items = useCart((s) => s.items);
@@ -17,12 +17,12 @@ export function Header() {
       <div className="bg-ink px-4 py-2 text-center text-xs text-[#FFE9F0] md:text-[13px]">
         Free shipping on ₹{store.shipping.freeAbove}+ across India <span aria-hidden>·</span> Visit us at Roongtha SSRF Mall, Nashik
       </div>
-      <header className="mx-auto flex max-w-[1320px] items-center gap-4 px-2 py-2 md:gap-7 md:px-6 md:py-4">
+      <header className="mx-auto flex max-w-[1320px] items-center gap-1 px-2 py-2 md:gap-7 md:px-6 md:py-4">
         <button aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="flex size-11 items-center justify-center rounded-full md:hidden">
           <MenuIcon />
         </button>
         <Link href="/" className="flex flex-1 flex-col items-center leading-none no-underline md:flex-none md:items-start">
-          <span className="font-serif-italic text-2xl font-bold text-maroon md:text-[30px]">Radhe Boutique</span>
+          <span className="font-serif-italic whitespace-nowrap text-[19px] font-bold text-maroon md:text-[30px]">Radhe Boutique</span>
           <span className="mt-1 text-[9px] tracking-[.32em] text-[#8A4A62] md:text-[11px]">NASHIK</span>
         </Link>
         <nav aria-label="Main" className="hidden flex-1 flex-wrap gap-5 text-[15px] font-medium md:flex">
@@ -32,10 +32,13 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <Link href="/wishlist" aria-label="Wishlist" className="flex size-11 items-center justify-center rounded-full">
+        <Link href="/shop?search=1" aria-label="Search" className="flex size-10 shrink-0 items-center justify-center rounded-full md:size-11">
+          <SearchIcon />
+        </Link>
+        <Link href="/wishlist" aria-label="Wishlist" className="flex size-10 shrink-0 items-center justify-center rounded-full md:size-11">
           <HeartIcon />
         </Link>
-        <Link href="/cart" aria-label={`Cart, ${count} items`} className="relative flex size-11 items-center justify-center rounded-full">
+        <Link href="/cart" aria-label={`Cart, ${count} items`} className="relative flex size-10 shrink-0 items-center justify-center rounded-full md:size-11">
           <CartIcon />
           {count > 0 && (
             <span key={count} className="cart-pop absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-maroon px-1 text-[11px] font-bold text-white">

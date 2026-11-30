@@ -225,3 +225,4 @@ body {
   .pb-shimmer::after, .ts-truck, .ts-speed, .ts-bubble, .ts-dot, .ts-pin, .price-pop, .bag-wobble, .ship-bar { animation: none; }
   .confetti { display: none; }
 }
+.reveal-ready .no-reveal [data-reveal] { opacity: 1; transform: none; }

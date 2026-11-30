@@ -7,6 +7,7 @@ import { useCart } from "@/lib/cart";
 import { track } from "@/lib/track";
 import { FIELDS } from "@/lib/analytics";
 import { computeTotals, rupees } from "@/lib/pricing";
+import { CouponBox } from "@/components/CouponBox";
 import type { PaymentMethod } from "@/lib/types";
 
 const STATES = [
@@ -25,7 +26,7 @@ declare global {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, clear } = useCart();
+  const { items, clear, coupon } = useCart();
   const [mounted, setMounted] = useState(false);
   const [online, setOnline] = useState<boolean | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("whatsapp");
@@ -59,7 +60,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const totals = computeTotals(items, method);
+  const totals = computeTotals(items, method, coupon);
   const set = (k: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
 
   async function placeOrder(e: React.FormEvent) {
@@ -74,7 +75,7 @@ export default function CheckoutPage() {
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ method, customer: form, lines: items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty })) }),
+      body: JSON.stringify({ method, customer: form, coupon: totals.couponApplied ?? undefined, lines: items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty })) }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -185,9 +186,11 @@ export default function CheckoutPage() {
             </li>
           ))}
         </ul>
+        <CouponBox />
         <div className="flex flex-col gap-1.5 border-t border-line pt-3 text-[15px]">
           <div className="flex justify-between"><span>Subtotal</span><span>{rupees(totals.subtotal)}</span></div>
-          {totals.discount > 0 && <div className="flex justify-between font-bold text-ok"><span>Combo discount</span><span>−{rupees(totals.discount)}</span></div>}
+          {totals.discount - totals.couponDiscount > 0 && <div className="flex justify-between font-bold text-ok"><span>Combo discount</span><span>−{rupees(totals.discount - totals.couponDiscount)}</span></div>}
+          {totals.couponDiscount > 0 && <div className="flex justify-between font-bold text-ok"><span>Code {totals.couponApplied}</span><span>−{rupees(totals.couponDiscount)}</span></div>}
           <div className="flex justify-between"><span>Shipping</span><span>{totals.shipping ? rupees(totals.shipping) : "Free"}</span></div>
           {totals.codFee > 0 && <div className="flex justify-between"><span>COD charge</span><span>{rupees(totals.codFee)}</span></div>}
           <div className="flex justify-between pt-1 text-lg font-bold"><span>Total</span><span>{rupees(totals.total)}</span></div>

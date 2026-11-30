@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { categories } from "@/config/store";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductSearch } from "./ProductSearch";
 import { InStoreOnly } from "@/components/InStoreOnly";
 import { PageBanner } from "@/components/motion/PageBanner";
 import type { Product } from "@/lib/types";
@@ -31,11 +31,7 @@ export function ShopGrid({ title, products, active }: { title: string; products:
       {products.length === 0 ? (
         <InStoreOnly name={active ? title : "pieces"} />
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-[22px]">
-          {products.map((p) => (
-            <ProductCard key={p.id} p={p} />
-          ))}
-        </div>
+        <ProductSearch key={active ?? "all"} products={products} />
       )}
     </div>
   );

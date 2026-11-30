@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { StoreEvent } from "@/lib/events";
-import type { Order, Product, RestockRequest, Variant } from "@/lib/types";
+import type { Coupon, Review, Order, Product, RestockRequest, Variant } from "@/lib/types";
 import { orderNumber, type Repo } from "./repo";
 import { supabaseKey, supabaseUrl } from "./env";
 
@@ -55,6 +55,7 @@ function toOrder(r: any): Order {
     discount: Number(r.discount),
     shipping: Number(r.shipping),
     codFee: Number(r.cod_fee),
+    coupon: r.coupon ?? null,
     total: Number(r.total),
     paymentMethod: r.payment_method,
     status: r.status,
@@ -69,6 +70,22 @@ function toOrder(r: any): Order {
 function check<T>(res: { data: T; error: any }): T {
   if (res.error) throw new Error(res.error.message);
   return res.data;
+}
+
+function toCoupon(r: any): Coupon {
+  return {
+    code: r.code,
+    kind: r.kind,
+    value: Number(r.value),
+    minOrder: Number(r.min_order),
+    maxDiscount: r.max_discount == null ? null : Number(r.max_discount),
+    maxUses: r.max_uses,
+    oncePerPhone: r.once_per_phone,
+    expiresOn: r.expires_on,
+    showOnSite: r.show_on_site,
+    active: r.active,
+    createdAt: r.created_at,
+  };
 }
 
 const PRODUCT_SELECT = "*, variants(*)";
@@ -158,6 +175,8 @@ export const supabaseRepo: Repo = {
           customer: o.customer,
           razorpay_order_id: o.razorpayOrderId ?? null,
           note: o.note ?? null,
+          // Only sent when used, so checkout keeps working before features.sql is run.
+          ...(o.coupon ? { coupon: o.coupon } : {}),
         })
         .select("*")
         .single(),
@@ -208,6 +227,51 @@ export const supabaseRepo: Repo = {
   async listRestockRequests() {
     const rows = check(await sb().from("restock_requests").select("*").order("created_at", { ascending: false }).limit(200)) as any[];
     return rows.map((r): RestockRequest => ({ id: r.id, productId: r.product_id, variantId: r.variant_id, phone: r.phone, createdAt: r.created_at }));
+  },
+
+  async listCoupons() {
+    return (check(await sb().from("coupons").select("*").order("created_at", { ascending: false })) as any[]).map(toCoupon);
+  },
+  async getCoupon(code) {
+    const r = check(await sb().from("coupons").select("*").eq("code", code).maybeSingle());
+    return r ? toCoupon(r) : null;
+  },
+  async createCoupon(c) {
+    check(
+      await sb().from("coupons").insert({
+        code: c.code, kind: c.kind, value: c.value, min_order: c.minOrder, max_discount: c.maxDiscount, max_uses: c.maxUses,
+        once_per_phone: c.oncePerPhone, expires_on: c.expiresOn, show_on_site: c.showOnSite, active: c.active,
+      }),
+    );
+  },
+  async setCouponActive(code, active) {
+    check(await sb().from("coupons").update({ active }).eq("code", code));
+  },
+  async couponUses(code) {
+    const rows = check(await sb().from("orders").select("customer").eq("coupon", code).not("status", "in", "(cancelled,pending_payment)")) as any[];
+    return rows.map((r) => r.customer.phone as string);
+  },
+
+  async listReviews(opts = {}) {
+    let q = sb().from("reviews").select("*").order("created_at", { ascending: false }).limit(1000);
+    if (opts.productId) q = q.eq("product_id", opts.productId);
+    if (!opts.includeHidden) q = q.eq("hidden", false);
+    return (check(await q) as any[]).map((r): Review => ({ id: r.id, productId: r.product_id, name: r.name, phone: r.phone, rating: r.rating, body: r.body, verified: r.verified, hidden: r.hidden, createdAt: r.created_at }));
+  },
+  async addReview(r) {
+    check(await sb().from("reviews").insert({ product_id: r.productId, name: r.name, phone: r.phone, rating: r.rating, body: r.body, verified: r.verified }));
+  },
+  async setReviewHidden(id, hidden) {
+    check(await sb().from("reviews").update({ hidden }).eq("id", id));
+  },
+
+  async listReviewBans() {
+    return (check(await sb().from("review_bans").select("phone")) as any[]).map((r) => r.phone as string);
+  },
+  async setReviewBan(phone, banned) {
+    if (!banned) return void check(await sb().from("review_bans").delete().eq("phone", phone));
+    check(await sb().from("review_bans").upsert({ phone }));
+    check(await sb().from("reviews").update({ hidden: true }).eq("phone", phone));
   },
 
   async addEvent(e) {

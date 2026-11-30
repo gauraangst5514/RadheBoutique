@@ -156,6 +156,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <p className="m-0 text-xs text-muted">Interest = share of viewers who added it to cart or tapped WhatsApp. Shown from {MIN_VIEWERS} viewers.</p>
       </Box>
 
+      <Box title="WHAT THEY SEARCHED"><Bars items={a.searches} /></Box>
+
       <div className="grid gap-7 md:grid-cols-2">
         <Box title="WHERE THEY CAME FROM"><Bars items={a.sources} /></Box>
         <Box title="DEVICE"><Bars items={a.devices} /></Box>

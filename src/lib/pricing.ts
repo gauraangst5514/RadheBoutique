@@ -1,5 +1,5 @@
 import { bundles, store, type CategorySlug } from "@/config/store";
-import type { PaymentMethod } from "@/lib/types";
+import type { AppliedCoupon, PaymentMethod } from "@/lib/types";
 
 export interface PricedLine {
   category: CategorySlug;
@@ -14,10 +14,12 @@ export interface Totals {
   codFee: number;
   total: number;
   bundleNotes: string[];
+  couponDiscount: number; // included in `discount`
+  couponApplied: string | null;
 }
 
 /** Same maths on the client (display) and the server (what we actually charge). */
-export function computeTotals(lines: PricedLine[], method: PaymentMethod = "razorpay"): Totals {
+export function computeTotals(lines: PricedLine[], method: PaymentMethod = "razorpay", coupon?: AppliedCoupon | null): Totals {
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);
   let discount = 0;
   const bundleNotes: string[] = [];
@@ -42,11 +44,18 @@ export function computeTotals(lines: PricedLine[], method: PaymentMethod = "razo
     }
   }
 
-  const afterDiscount = subtotal - discount;
+  const afterDeals = subtotal - discount;
   const freeAbove = store.shipping.freeAbove;
-  const shipping = lines.length === 0 ? 0 : freeAbove > 0 && afterDiscount >= freeAbove ? 0 : store.shipping.flatFee;
+  // Free shipping is judged before the coupon, so adding a code can never make the order cost more.
+  let shipping = lines.length === 0 ? 0 : freeAbove > 0 && afterDeals >= freeAbove ? 0 : store.shipping.flatFee;
+  let couponDiscount = 0;
+  const usable = coupon && lines.length > 0 && afterDeals >= coupon.minOrder ? coupon : null;
+  if (usable?.kind === "percent") couponDiscount = Math.min(Math.floor((afterDeals * usable.value) / 100), usable.maxDiscount ?? Infinity);
+  if (usable?.kind === "flat") couponDiscount = Math.min(usable.value, afterDeals);
+  if (usable?.kind === "shipping") shipping = 0;
+  discount += couponDiscount;
   const codFee = method === "cod" ? store.codFee : 0;
-  return { subtotal, discount, shipping, codFee, total: afterDiscount + shipping + codFee, bundleNotes };
+  return { subtotal, discount, shipping, codFee, total: subtotal - discount + shipping + codFee, bundleNotes, couponDiscount, couponApplied: usable?.code ?? null };
 }
 
 export function rupees(n: number) {

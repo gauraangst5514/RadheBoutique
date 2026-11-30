@@ -46,6 +46,15 @@ Online stock is separate from the shop counter. Every variant has a SKU so the b
 - **Analytics:** Admin → Analytics. Run `supabase/analytics.sql` once on an existing database. Events are anonymous (random ids, no names, numbers or IPs). Visits made while logged into admin, and bots, are not counted. The page reads up to 50,000 events per request.
 - **Wishlist:** heart on products, `/wishlist`, saved on the shopper's phone.
 
+## Search, offers, reviews, suggestions (added 30 Nov 2026)
+
+- **Search and filters** on `/shop` and category pages: words, price band, in stock, sort. Searches show in Admin → Analytics.
+- **Offers:** Admin → Offers. Percent, ₹ off or free shipping, with minimum order, total uses, last day and once per mobile number. The server re-checks every code. Free shipping is judged before the coupon. A use is counted when an order is placed, even if it is still waiting for confirmation (cancel it to free the use).
+- **Reviews:** anyone can post; they show at once. "Verified buyer" means the number has a confirmed order with that product (the number is not checked by OTP). One review per number per product. Hide a review, or ban the number (hides all its reviews and blocks new ones), in Admin → Reviews.
+- **Goes well with:** product page and cart, from bought-together history, matching category, tags, name words and price.
+- **Returns:** only damaged products are replaced, reported within 24 hours of delivery (Help page).
+- Run `supabase/features.sql` once on an existing database for offers and reviews.
+
 ## Run it locally
 
 ```bash

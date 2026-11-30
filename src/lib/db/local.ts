@@ -4,7 +4,7 @@ import path from "path";
 import { randomUUID } from "crypto";
 import { seedProducts } from "@/data/seed";
 import type { StoreEvent } from "@/lib/events";
-import type { Order, Product, RestockRequest } from "@/lib/types";
+import type { Coupon, Review, Order, Product, RestockRequest } from "@/lib/types";
 import { orderNumber, type NewProductInput, type ProductPatch, type Repo, type StockLine } from "./repo";
 
 /**
@@ -16,6 +16,9 @@ interface Db {
   products: Product[];
   orders: Order[];
   restock: RestockRequest[];
+  coupons?: Coupon[];
+  reviews?: Review[];
+  reviewBans?: string[];
 }
 
 const DATA_DIR = path.join(process.cwd(), ".data");
@@ -175,6 +178,50 @@ export const localRepo: Repo = {
   async listRestockRequests() {
     const db = await load();
     return db.restock;
+  },
+
+  async listCoupons() {
+    return (await load()).coupons ?? [];
+  },
+  async getCoupon(code) {
+    return (await load()).coupons?.find((c) => c.code === code) ?? null;
+  },
+  async createCoupon(coupon) {
+    await tx((db) => void (db.coupons ??= []).unshift(coupon));
+  },
+  async setCouponActive(code, active) {
+    await tx((db) => {
+      const c = db.coupons?.find((x) => x.code === code);
+      if (c) c.active = active;
+    });
+  },
+  async couponUses(code) {
+    return (await load()).orders.filter((o) => o.coupon === code && o.status !== "cancelled" && o.status !== "pending_payment").map((o) => o.customer.phone);
+  },
+
+  async listReviews(opts = {}) {
+    return ((await load()).reviews ?? []).filter((r) => (!opts.productId || r.productId === opts.productId) && (opts.includeHidden || !r.hidden));
+  },
+  async addReview(review) {
+    await tx((db) => void (db.reviews ??= []).unshift({ ...review, id: randomUUID(), hidden: false, createdAt: new Date().toISOString() }));
+  },
+  async setReviewHidden(id, hidden) {
+    await tx((db) => {
+      const r = db.reviews?.find((x) => x.id === id);
+      if (r) r.hidden = hidden;
+    });
+  },
+
+  async listReviewBans() {
+    return (await load()).reviewBans ?? [];
+  },
+  async setReviewBan(phone, banned) {
+    await tx((db) => {
+      db.reviewBans = (db.reviewBans ?? []).filter((x) => x !== phone);
+      if (!banned) return;
+      db.reviewBans.push(phone);
+      for (const r of db.reviews ?? []) if (r.phone === phone) r.hidden = true;
+    });
   },
 
   async addEvent(event) {

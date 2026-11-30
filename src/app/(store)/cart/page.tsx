@@ -6,15 +6,17 @@ import { computeTotals, rupees } from "@/lib/pricing";
 import { store } from "@/config/store";
 import { TrashIcon } from "@/components/icons";
 import { Bow, Heart, Jhumka, Ring } from "@/components/motion/Jewels";
+import { CouponBox } from "@/components/CouponBox";
+import { CartSuggestions } from "@/components/CartSuggestions";
 import { TrustStrip } from "@/components/motion/TrustStrip";
 
 export default function CartPage() {
-  const { items, setQty, remove } = useCart();
+  const { items, setQty, remove, coupon } = useCart();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return <div className="min-h-[50vh]" />;
 
-  const totals = computeTotals(items);
+  const totals = computeTotals(items, "whatsapp", coupon);
 
   if (items.length === 0) {
     return (
@@ -75,7 +77,10 @@ export default function CartPage() {
       </div>
       <aside className="flex h-fit flex-col gap-3 rounded-[24px] border border-line bg-paper p-5 md:sticky md:top-6 md:mt-[84px]">
         <Row label="Subtotal" value={rupees(totals.subtotal)} />
-        {totals.discount > 0 && <Row label="Combo discount" value={`−${rupees(totals.discount)}`} accent />}
+        {totals.discount - totals.couponDiscount > 0 && <Row label="Combo discount" value={`−${rupees(totals.discount - totals.couponDiscount)}`} accent />}
+        {totals.couponDiscount > 0 && <Row label={`Code ${totals.couponApplied}`} value={`−${rupees(totals.couponDiscount)}`} accent />}
+        <CouponBox />
+        {coupon && !totals.couponApplied && <p className="m-0 text-sm font-bold text-bad">Add {rupees(coupon.minOrder - (totals.subtotal - totals.discount))} more to use {coupon.code}.</p>}
         {totals.bundleNotes.map((n) => (
           <p key={n} className="m-0 rounded-xl bg-[#FDEBD9] px-3 py-2 text-sm font-bold text-[#7A3A06]">{n}</p>
         ))}
@@ -90,6 +95,7 @@ export default function CartPage() {
         <p className="m-0 text-center text-xs text-muted">Order on WhatsApp · we ship all over India</p>
         <TrustStrip compact />
       </aside>
+      <CartSuggestions ids={items.map((i) => i.productId)} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { computeTotals } from "@/lib/pricing";
+import { checkCoupon } from "@/lib/coupons";
 import type { Order, OrderItem, PaymentMethod } from "@/lib/types";
 import { pickImage } from "@/components/ProductImg";
 
@@ -23,6 +24,7 @@ export const orderRequestSchema = z.object({
     .max(30),
   method: z.enum(["razorpay", "cod", "whatsapp"]),
   customer: customerSchema,
+  coupon: z.string().trim().max(20).optional(),
 });
 
 export type OrderRequest = z.infer<typeof orderRequestSchema>;
@@ -34,7 +36,7 @@ export class OrderError extends Error {
 }
 
 /** Re-price the cart from the database. Never trust prices sent by the browser. */
-export async function priceCart(lines: OrderRequest["lines"], method: PaymentMethod) {
+export async function priceCart(lines: OrderRequest["lines"], method: PaymentMethod, code?: string, phone?: string) {
   const merged = new Map<string, OrderRequest["lines"][number]>();
   for (const l of lines) {
     const prev = merged.get(l.variantId);
@@ -64,7 +66,12 @@ export async function priceCart(lines: OrderRequest["lines"], method: PaymentMet
       image: pickImage(p)?.url ?? null,
     });
   }
-  const totals = computeTotals(items, method);
+  let totals = computeTotals(items, method);
+  if (code) {
+    const res = await checkCoupon(code, totals.subtotal - totals.discount, phone);
+    if ("error" in res) throw new OrderError(`${res.error} Remove the code to continue.`);
+    totals = computeTotals(items, method, res.coupon);
+  }
   return { items, totals };
 }
 
