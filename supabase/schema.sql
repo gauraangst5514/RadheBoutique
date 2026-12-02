@@ -9,7 +9,7 @@ create table if not exists products (
   id          uuid primary key default gen_random_uuid(),
   slug        text not null unique,
   name        text not null,
-  category    text not null check (category in ('korean-earrings','anti-tarnish','earrings','necklace-sets','hasli','bracelets','rings','kurtis')),
+  category    text not null check (category in ('korean-earrings','anti-tarnish','earrings','necklace-sets','hasli','bracelets','rings','kurtis','jhumkas','studs','danglers','hoops','pendants','anklets','hair-accessories')),
   price       numeric(10,2) not null check (price >= 0),
   mrp         numeric(10,2),
   description text not null default '',
@@ -196,3 +196,9 @@ create index if not exists login_fails_at_idx on login_fails (at);
 alter table login_fails enable row level security;
 grant all on table login_fails to service_role;
 grant all on all sequences in schema public to service_role;
+
+-- More categories (jhumkas, studs, danglers, hoops, pendants, anklets, hair accessories).
+-- Run once in the Supabase SQL editor (safe to re-run). Without it, saving a product in a new category fails.
+alter table products drop constraint if exists products_category_check;
+alter table products add constraint products_category_check
+  check (category in ('korean-earrings','anti-tarnish','earrings','necklace-sets','hasli','bracelets','rings','kurtis','jhumkas','studs','danglers','hoops','pendants','anklets','hair-accessories'));

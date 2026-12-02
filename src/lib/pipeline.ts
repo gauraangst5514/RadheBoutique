@@ -46,7 +46,7 @@ Return ONLY a JSON object with:
 - "name": a short product name customers would search for (max 6 words, Title Case, no price, no shop name)
 - "description": 1–2 short sentences describing only what you can see (stones, colours, style), then one light Hinglish line like the shop's Instagram voice. Don't claim materials, weight or plating you can't see.
 - "tags": 2–3 short tags (e.g. "Kundan", "Daily wear", "Festive")
-- "tryOn": "earrings" if it is a pair of earrings, "necklace" if it is a necklace/choker/hasli/mangalsutra/chain, otherwise null`;
+- "tryOn": "earrings" if it is a pair of earrings (jhumkas, studs, danglers, hoops too), "necklace" if it is a necklace/choker/hasli/mangalsutra/chain, otherwise null`;
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",

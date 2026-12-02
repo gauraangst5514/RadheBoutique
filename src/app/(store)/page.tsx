@@ -22,6 +22,13 @@ const tiles: Record<string, string> = {
   bracelets: "#E3DDF3",
   rings: "#F1E3C8",
   kurtis: "#FBE3CF",
+  jhumkas: "#F6D8C8",
+  studs: "#DCEBF2",
+  danglers: "#E8DCF2",
+  hoops: "#F8E6B8",
+  pendants: "#D6E8D2",
+  anklets: "#F2D4D8",
+  "hair-accessories": "#E2E2F4",
 };
 
 function real(products: Product[], slug: string, fallbackName: string, fallbackHref: string) {
@@ -151,7 +158,7 @@ export default async function Home() {
           <h2 className="font-display m-0 text-[40px] leading-none md:text-[64px]">SHOP BY VIBE</h2>
           <p className="m-0 text-sm text-muted md:text-base">Roz pehno, ya shaadi mein. Sab kuch yahin.</p>
         </div>
-        <div className="grid grid-cols-3 gap-3 md:grid-cols-8 md:gap-[18px]">
+        <div className="grid grid-cols-3 gap-3 md:grid-cols-4 md:gap-[18px] lg:grid-cols-8">
           {categories.filter((c) => byCategory(c.slug)).map((c) => {
             const p = byCategory(c.slug);
             return (

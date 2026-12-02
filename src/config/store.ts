@@ -49,7 +49,14 @@ export type CategorySlug =
   | "hasli"
   | "bracelets"
   | "rings"
-  | "kurtis";
+  | "kurtis"
+  | "jhumkas"
+  | "studs"
+  | "danglers"
+  | "hoops"
+  | "pendants"
+  | "anklets"
+  | "hair-accessories";
 
 export const categories: { slug: CategorySlug; name: string; blurb: string }[] = [
   { slug: "korean-earrings", name: "Korean Earrings", blurb: "Trendy, from ₹29" },
@@ -60,6 +67,13 @@ export const categories: { slug: CategorySlug; name: string; blurb: string }[] =
   { slug: "bracelets", name: "Bracelets", blurb: "Stone and chain" },
   { slug: "rings", name: "Rings", blurb: "AD and anti-tarnish" },
   { slug: "kurtis", name: "Kurtis", blurb: "Branded combos" },
+  { slug: "jhumkas", name: "Jhumkas", blurb: "Kundan and oxidised" },
+  { slug: "studs", name: "Studs", blurb: "Small, light, everyday" },
+  { slug: "danglers", name: "Danglers", blurb: "Long and statement" },
+  { slug: "hoops", name: "Hoops", blurb: "Bali and hoops" },
+  { slug: "pendants", name: "Pendants", blurb: "Chains and lockets" },
+  { slug: "anklets", name: "Anklets", blurb: "Payal and chain" },
+  { slug: "hair-accessories", name: "Hair Accessories", blurb: "Clips and bands" },
 ];
 
 /**

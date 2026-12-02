@@ -11,6 +11,13 @@ const PAIRS: Partial<Record<CategorySlug, CategorySlug[]>> = {
   bracelets: ["rings", "anti-tarnish", "earrings"],
   rings: ["bracelets", "anti-tarnish"],
   kurtis: ["earrings", "hasli", "necklace-sets"],
+  jhumkas: ["necklace-sets", "hasli", "kurtis"],
+  studs: ["pendants", "rings", "bracelets"],
+  danglers: ["necklace-sets", "pendants", "kurtis"],
+  hoops: ["pendants", "bracelets", "rings"],
+  pendants: ["studs", "hoops", "rings"],
+  anklets: ["bracelets", "rings"],
+  "hair-accessories": ["earrings", "studs", "kurtis"],
 };
 
 /** "Goes well with": bought together first, then matching category, shared tags and similar price. */

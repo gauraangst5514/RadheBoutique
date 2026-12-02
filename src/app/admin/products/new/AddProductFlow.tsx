@@ -207,7 +207,7 @@ export function AddProductFlow({ pipeline }: { pipeline: { cutouts: boolean; aiT
           <div className="flex flex-col gap-2">
             <span className="text-[15px] font-bold">Photos</span>
             <span className="text-sm text-muted">Any background is fine. Front, side and one on your hand works best.</span>
-            {(category === "earrings" || category === "necklace-sets" || category === "hasli" || category === "anti-tarnish") && pipeline.cutouts && (
+            {(["earrings", "jhumkas", "studs", "danglers", "hoops"].includes(category) || category === "necklace-sets" || category === "hasli" || category === "anti-tarnish") && pipeline.cutouts && (
               <span className="rounded-xl bg-blush px-3 py-2 text-sm font-bold text-maroon">
                 For live try-on, make the first photo {category === "earrings" ? "ONE earring" : "the whole necklace"}, front-on, laid flat on a plain background.
               </span>
