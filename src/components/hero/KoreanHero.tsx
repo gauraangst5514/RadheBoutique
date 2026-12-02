@@ -18,7 +18,10 @@ export interface WallItem {
  */
 export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items: WallItem[]; href: string; startPrice: number; count: number; whatsapp: string }) {
   const wallRef = useRef<HTMLDivElement>(null);
-  const star = items[0];
+  // Under six products the photos sit still in a grid that grows with the shop; from six up they scroll as a wall.
+  const few = items.length < 6;
+  const star = few ? null : items[0];
+  const gridCols = items.length === 1 ? "grid-cols-1" : items.length <= 4 ? "grid-cols-2" : "grid-cols-3";
 
   // Gentle tilt toward the pointer (desktop only), smoothed with rAF.
   useEffect(() => {
@@ -87,7 +90,14 @@ export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items
 
         {/* ---------- desktop wall ---------- */}
         <div className="kh-stage relative hidden flex-1 md:block">
-          <div ref={wallRef} className="kh-wall absolute -right-10 -top-[18%] flex h-[136%] w-[115%] gap-4">
+          {few && (
+            <div className={`absolute inset-y-8 left-4 right-10 grid auto-rows-fr content-center gap-4 ${gridCols} ${items.length === 1 ? "mx-auto max-w-[480px]" : ""}`}>
+              {items.map((it) => (
+                <Tile key={it.slug} it={it} fill tabbable tilt={0} />
+              ))}
+            </div>
+          )}
+          <div ref={wallRef} hidden={few} className="kh-wall absolute -right-10 -top-[18%] flex h-[136%] w-[115%] gap-4">
             {cols.map((col, c) => (
               <div key={c} className="kh-col relative flex-1 overflow-hidden">
                 <div className={`kh-track flex flex-col gap-4 ${c === 1 ? "kh-down" : "kh-up"}`} style={{ animationDuration: `${[46, 58, 40][c]}s` }}>
@@ -118,7 +128,14 @@ export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items
         </div>
 
         {/* ---------- mobile rows ---------- */}
-        <div aria-hidden className="relative mt-auto flex -rotate-[5deg] flex-col gap-3 pb-10 md:hidden">
+        {few && (
+          <div className={`relative mt-auto grid auto-rows-[200px] gap-3 px-5 pb-8 md:hidden ${items.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+            {items.map((it) => (
+              <Tile key={it.slug} it={it} fill tabbable tilt={0} />
+            ))}
+          </div>
+        )}
+        <div aria-hidden hidden={few} className="relative mt-auto flex -rotate-[5deg] flex-col gap-3 pb-10 md:hidden">
           {rows.map((row, r) => (
             <div key={r} className="overflow-hidden">
               <div className={`kh-track flex w-max gap-3 ${r ? "kh-right" : "kh-left"}`} style={{ animationDuration: `${[38, 44][r]}s` }}>
@@ -134,19 +151,19 @@ export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items
   );
 }
 
-function Tile({ it, small, tabbable, tilt }: { it: WallItem; small?: boolean; tabbable: boolean; tilt: number }) {
+function Tile({ it, small, fill, tabbable, tilt }: { it: WallItem; small?: boolean; fill?: boolean; tabbable: boolean; tilt: number }) {
   return (
     <Link
       href={`/p/${it.slug}`}
       tabIndex={tabbable ? 0 : -1}
       aria-hidden={tabbable ? undefined : true}
-      className={`kh-tile group relative block shrink-0 overflow-hidden rounded-[22px] bg-paper p-1.5 text-ink no-underline shadow-[0_18px_40px_-18px_rgba(107,16,38,.55)] ${small ? "w-[128px]" : "w-full"}`}
+      className={`kh-tile group relative block shrink-0 overflow-hidden rounded-[22px] bg-paper p-1.5 text-ink no-underline shadow-[0_18px_40px_-18px_rgba(107,16,38,.55)] ${small ? "w-[128px]" : "w-full"} ${fill ? "h-full" : ""}`}
       style={{ ["--r" as string]: `${tilt * 1.5}deg` }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={it.image} alt={it.name} loading="lazy" className={`block w-full rounded-[17px] object-cover transition-transform duration-500 group-hover:scale-110 ${small ? "aspect-square" : "aspect-[4/5]"}`} />
+      <img src={it.image} alt={it.name} loading="lazy" className={`block w-full rounded-[17px] object-cover transition-transform duration-500 group-hover:scale-110 ${fill ? "h-full" : small ? "aspect-square" : "aspect-[4/5]"}`} />
       <span className={`absolute right-3 top-3 rounded-full bg-maroon font-bold text-blush ${small ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-[13px]"}`}>₹{it.price}</span>
-      {!small && (
+      {(!small || fill) && (
         <span className="absolute inset-x-1.5 bottom-1.5 translate-y-full rounded-b-[17px] bg-gradient-to-t from-black/70 to-transparent px-3 pb-2.5 pt-8 text-[13px] font-bold text-white transition-transform duration-300 group-hover:translate-y-0">
           {it.name}
         </span>

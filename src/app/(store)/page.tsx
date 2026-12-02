@@ -105,8 +105,7 @@ export default async function Home() {
     .map((p) => ({ slug: p.slug, name: p.name, price: p.price, image: pickImage(p)?.url ?? "" }))
     .filter((w) => w.image)
     .slice(0, 24);
-  // A small shop still needs a full-looking wall, so repeat the photos until there are six.
-  const wall = found.length ? Array.from({ length: Math.max(found.length, 6) }, (_, i) => found[i % found.length]) : [];
+  const wall = found;
 
   const ld = [
     {
@@ -132,7 +131,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={ld} />
-      {wall.length >= 6 ? (
+      {wall.length >= 1 ? (
         <KoreanHero
           items={wall}
           href={korean.length === onWall.length ? "/shop/korean-earrings" : "/shop"}
