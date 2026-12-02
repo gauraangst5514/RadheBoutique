@@ -96,14 +96,17 @@ export default async function Home() {
     },
   ];
 
-  // While the Korean Earrings launch is on, its photo wall replaces the 3D slideshow.
+  // The scrolling photo wall shows whatever is live, newest Korean drop first. The 3D slideshow is only the fallback for an empty shop.
   const korean = products.filter((p) => p.category === "korean-earrings");
+  const onWall = [...korean, ...products.filter((p) => p.category !== "korean-earrings")];
   const liveCategories = categories.filter((c) => byCategory(c.slug));
   const hasKurtis = products.some((p) => p.category === "kurtis");
-  const wall: WallItem[] = korean
+  const found: WallItem[] = onWall
     .map((p) => ({ slug: p.slug, name: p.name, price: p.price, image: pickImage(p)?.url ?? "" }))
     .filter((w) => w.image)
     .slice(0, 24);
+  // A small shop still needs a full-looking wall, so repeat the photos until there are six.
+  const wall = found.length ? Array.from({ length: Math.max(found.length, 6) }, (_, i) => found[i % found.length]) : [];
 
   const ld = [
     {
@@ -132,9 +135,9 @@ export default async function Home() {
       {wall.length >= 6 ? (
         <KoreanHero
           items={wall}
-          href="/shop/korean-earrings"
-          startPrice={Math.min(...korean.map((p) => p.price))}
-          count={korean.length}
+          href={korean.length === onWall.length ? "/shop/korean-earrings" : "/shop"}
+          startPrice={Math.min(...onWall.map((p) => p.price))}
+          count={onWall.length}
           whatsapp={store.whatsapp}
         />
       ) : (

@@ -47,10 +47,10 @@ export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items
   // Split the photos into 3 columns (desktop) and 2 rows (mobile).
   const cols = [0, 1, 2].map((c) => items.filter((_, k) => k % 3 === c));
   const rows = [0, 1].map((r) => items.filter((_, k) => k % 2 === r));
-  const waText = encodeURIComponent("Hi! I saw the Korean earrings on your website and want to order.");
+  const waText = encodeURIComponent("Hi! I saw your website and want to order.");
 
   return (
-    <section aria-label="New: Korean earrings" className="px-3 md:px-4">
+    <section aria-label="New in the shop" className="px-3 md:px-4">
       <div className="kh relative mx-auto flex h-[640px] max-w-[1408px] flex-col overflow-hidden rounded-[28px] bg-blush text-maroon md:h-[660px] md:flex-row md:rounded-[32px]">
         {/* soft glow + grain */}
         <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 size-[520px] rounded-full bg-[#ff9cc0] opacity-50 blur-[110px]" />
@@ -59,7 +59,7 @@ export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items
         {/* ---------- copy ---------- */}
         <div className="relative z-[3] flex flex-col gap-4 px-5 pt-7 md:w-[46%] md:shrink-0 md:justify-center md:gap-6 md:pl-12 md:pr-4 md:pt-0">
           <span className="kh-in flex items-center gap-2 self-start rounded-full bg-maroon px-3.5 py-1.5 text-[11px] font-bold tracking-[.18em] text-blush md:text-xs">
-            <span className="kh-dot size-2 rounded-full bg-gold" /> NEW DROP · {count} STYLES
+            <span className="kh-dot size-2 rounded-full bg-gold" /> {count === 1 ? "JUST IN" : `NEW DROP · ${count} STYLES`}
           </span>
           <h1 className="font-display kh-in m-0 text-[72px] leading-[.86] tracking-tight md:text-[132px] lg:text-[150px]" style={{ animationDelay: "80ms" }}>
             SHINE
@@ -72,7 +72,7 @@ export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items
           </p>
           <div className="kh-in flex gap-2.5" style={{ animationDelay: "240ms" }}>
             <Link href={href} className="group flex items-center gap-2 rounded-full bg-maroon px-6 py-3.5 text-[15px] font-bold text-blush no-underline md:px-7 md:py-4 md:text-base">
-              Shop the drop <span className="transition-transform group-hover:translate-x-1"><ArrowRightSmall /></span>
+              {count === 1 ? "Shop now" : "Shop the drop"} <span className="transition-transform group-hover:translate-x-1"><ArrowRightSmall /></span>
             </Link>
             <a href={`https://wa.me/${whatsapp}?text=${waText}`} className="rounded-full border-2 border-maroon px-5 py-3 text-[15px] font-bold text-maroon no-underline md:px-6 md:py-3.5 md:text-base">
               WhatsApp us
