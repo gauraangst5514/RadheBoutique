@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | Radhe Boutique Nashik",
   },
   description:
-    "Trendy Korean earrings from ₹29, anti-tarnish jewellery and kurtis from Radhe Boutique, Roongtha SSRF Mall, Nashik. Order on WhatsApp, free shipping across India on ₹299+.",
+    "Trendy Korean earrings from ₹29, anti-tarnish jewellery and kurtis from Radhe Boutique, Roongtha SSRF Mall, Nashik. Order on WhatsApp, flat ₹29 shipping across India.",
   applicationName: store.name,
   keywords: [
     "Radhe Boutique",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "/",
     title: "Radhe Boutique Nashik | Trendy jewellery from ₹29",
-    description: "Korean earrings, anti-tarnish jewellery and kurtis. Order on WhatsApp, free shipping on ₹299+.",
+    description: "Korean earrings, anti-tarnish jewellery and kurtis. Order on WhatsApp, flat ₹29 shipping.",
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },

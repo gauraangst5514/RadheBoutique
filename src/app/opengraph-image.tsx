@@ -23,8 +23,8 @@ export default async function OgImage() {
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
           <div style={{ width: 330, height: 440, borderRadius: "999px 999px 24px 24px", background: "#6B1026", border: "6px solid #E9B949", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#F6C9D6" }}>
-            <div style={{ fontSize: 34, letterSpacing: 4, display: "flex" }}>FREE SHIPPING</div>
-            <div style={{ fontSize: 96, color: "#E9B949", display: "flex" }}>RS.299+</div>
+            <div style={{ fontSize: 34, letterSpacing: 4, display: "flex" }}>FLAT SHIPPING</div>
+            <div style={{ fontSize: 96, color: "#E9B949", display: "flex" }}>RS.29</div>
             <div style={{ fontSize: 30, letterSpacing: 3, display: "flex" }}>ORDER ON WHATSAPP</div>
           </div>
         </div>

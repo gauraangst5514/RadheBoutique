@@ -15,7 +15,7 @@ export function Header({ categories }: { categories: typeof allCategories }) {
   return (
     <>
       <div className="bg-ink px-4 py-2 text-center text-xs text-[#FFE9F0] md:text-[13px]">
-        Free shipping on ₹{store.shipping.freeAbove}+ across India <span aria-hidden>·</span> Visit us at Roongtha SSRF Mall, Nashik
+        Flat ₹{store.shipping.flatFee} shipping across India <span aria-hidden>·</span> Visit us at Roongtha SSRF Mall, Nashik
       </div>
       <header className="mx-auto flex max-w-[1320px] items-center gap-1 px-2 py-2 md:gap-7 md:px-6 md:py-4">
         <button aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="flex size-11 items-center justify-center rounded-full md:hidden">

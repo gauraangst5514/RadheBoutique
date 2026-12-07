@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         seller: { "@type": "Organization", name: store.name },
         shippingDetails: {
           "@type": "OfferShippingDetails",
-          shippingRate: { "@type": "MonetaryAmount", value: p.price >= store.shipping.freeAbove ? 0 : store.shipping.flatFee, currency: "INR" },
+          shippingRate: { "@type": "MonetaryAmount", value: store.shipping.freeAbove > 0 && p.price >= store.shipping.freeAbove ? 0 : store.shipping.flatFee, currency: "INR" },
           shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
         },
       },

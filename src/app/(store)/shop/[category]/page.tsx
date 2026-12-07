@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   if (!c) return { title: "Shop" };
   return {
     title: `${c.name} in Nashik – ${c.blurb}`,
-    description: `Shop ${c.name.toLowerCase()} online at Radhe Boutique, Nashik. ${c.blurb}. Order on WhatsApp, free shipping across India on ₹299+.`,
+    description: `Shop ${c.name.toLowerCase()} online at Radhe Boutique, Nashik. ${c.blurb}. Order on WhatsApp, flat ₹29 shipping across India.`,
     alternates: { canonical: `/shop/${c.slug}` },
     openGraph: { url: `/shop/${c.slug}`, title: `${c.name} | Radhe Boutique Nashik` },
   };

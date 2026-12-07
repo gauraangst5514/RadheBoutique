@@ -14,10 +14,10 @@ export const store = {
   address: "Roongtha SSRF Mall, 4th floor, Shop 4028, next to City Center Mall, Nashik",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Roongtha+SSRF+Mall+Nashik",
 
-  // Shipping, in rupees: ₹49, free when the order (after discounts) is ₹299 or more.
+  // Shipping, in rupees: a flat ₹29 on every order.
   shipping: {
-    flatFee: 49,
-    freeAbove: 299, // 0 = always free; otherwise free when subtotal >= this
+    flatFee: 29,
+    freeAbove: 0, // 0 = no free-shipping threshold (flat fee on every order); otherwise free when subtotal >= this
   },
   // Cash on delivery is switched off.
   codFee: 0,

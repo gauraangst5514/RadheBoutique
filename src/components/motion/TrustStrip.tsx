@@ -14,7 +14,7 @@ export function TrustStrip({ compact = false }: { compact?: boolean }) {
         </svg>
       ),
       title: "Ships all over India",
-      sub: `Free shipping on ₹${store.shipping.freeAbove}+`,
+      sub: `Flat ₹${store.shipping.flatFee} shipping`,
     },
     {
       icon: (
