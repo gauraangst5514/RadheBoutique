@@ -47,12 +47,11 @@ export function computeTotals(lines: PricedLine[], method: PaymentMethod = "razo
   const afterDeals = subtotal - discount;
   const freeAbove = store.shipping.freeAbove;
   // Free shipping is judged before the coupon, so adding a code can never make the order cost more.
-  let shipping = lines.length === 0 ? 0 : freeAbove > 0 && afterDeals >= freeAbove ? 0 : store.shipping.flatFee;
+  const shipping = lines.length === 0 ? 0 : freeAbove > 0 && afterDeals >= freeAbove ? 0 : store.shipping.flatFee;
   let couponDiscount = 0;
   const usable = coupon && lines.length > 0 && afterDeals >= coupon.minOrder ? coupon : null;
   if (usable?.kind === "percent") couponDiscount = Math.min(Math.floor((afterDeals * usable.value) / 100), usable.maxDiscount ?? Infinity);
   if (usable?.kind === "flat") couponDiscount = Math.min(usable.value, afterDeals);
-  if (usable?.kind === "shipping") shipping = 0;
   discount += couponDiscount;
   const codFee = method === "cod" ? store.codFee : 0;
   return { subtotal, discount, shipping, codFee, total: subtotal - discount + shipping + codFee, bundleNotes, couponDiscount, couponApplied: usable?.code ?? null };

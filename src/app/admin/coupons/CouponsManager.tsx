@@ -45,7 +45,6 @@ export function CouponsManager({ coupons }: { coupons: (Coupon & { label: string
           <select value={f.kind} onChange={set("kind")} className={input}>
             <option value="percent">Percent off</option>
             <option value="flat">₹ off</option>
-            <option value="shipping">Free shipping</option>
           </select>
         </Field>
         {f.kind !== "shipping" && <Field label={f.kind === "percent" ? "Percent" : "Rupees off"}><input required type="number" min={1} value={f.value} onChange={set("value")} className={input} /></Field>}

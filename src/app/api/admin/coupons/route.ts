@@ -7,7 +7,7 @@ const money = z.number().min(0).max(100000);
 const schema = z
   .object({
     code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, "Use 3 to 20 letters and numbers"),
-    kind: z.enum(["percent", "flat", "shipping"]),
+    kind: z.enum(["percent", "flat"]), // no free-shipping coupons: shipping is a flat fee on every order
     value: money,
     minOrder: money.default(0),
     maxDiscount: money.nullable().default(null),
