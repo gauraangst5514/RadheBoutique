@@ -75,7 +75,9 @@ export default function CartPage() {
           ))}
         </ul>
       </div>
-      <aside className="flex h-fit flex-col gap-3 rounded-[24px] border border-line bg-paper p-5 md:sticky md:top-6 md:mt-[84px]">
+      {/* The wrapper is the sticky box's own grid cell: without it Chrome lets the summary slide down over "Goes well with". */}
+      <div className="md:mt-[84px]">
+      <aside className="flex h-fit flex-col gap-3 rounded-[24px] border border-line bg-paper p-5 md:sticky md:top-6">
         <Row label="Subtotal" value={rupees(totals.subtotal)} />
         {totals.discount - totals.couponDiscount > 0 && <Row label="Combo discount" value={`−${rupees(totals.discount - totals.couponDiscount)}`} accent />}
         {totals.couponDiscount > 0 && <Row label={`Code ${totals.couponApplied}`} value={`−${rupees(totals.couponDiscount)}`} accent />}
@@ -95,6 +97,7 @@ export default function CartPage() {
         <p className="m-0 text-center text-xs text-muted">Order on WhatsApp · we ship all over India</p>
         <TrustStrip compact />
       </aside>
+      </div>
       <CartSuggestions ids={items.map((i) => i.productId)} />
     </div>
   );

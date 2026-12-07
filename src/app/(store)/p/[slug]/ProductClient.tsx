@@ -14,6 +14,7 @@ import { ProductImg, pickImage } from "@/components/ProductImg";
 import { TryOnIcon } from "@/components/icons";
 import { tryOnOptions } from "@/lib/tryon";
 import { TrustStrip } from "@/components/motion/TrustStrip";
+import { ImageViewer } from "@/components/ImageViewer";
 
 const toneClass = { ok: "text-ok", warn: "text-warn", bad: "text-bad" } as const;
 
@@ -23,6 +24,7 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
   const firstInStock = Math.max(0, p.variants.findIndex((v) => v.stock > 0));
   const [vi, setVi] = useState(firstInStock);
   const [img, setImg] = useState(0);
+  const [viewer, setViewer] = useState(false);
   const [added, setAdded] = useState(false);
   const [phone, setPhone] = useState("");
   const [notify, setNotify] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -76,12 +78,20 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
       <div className="flex flex-col gap-2.5">
         <div className="pd-img group relative aspect-square overflow-hidden rounded-[26px] bg-[#F3E7DF]">
           <ProductImg p={p} img={main} className="size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110" />
+          {main && (
+            <button
+              type="button"
+              aria-label="View photo full screen"
+              onClick={() => setViewer(true)}
+              className="absolute inset-0 cursor-zoom-in border-0 bg-transparent p-0"
+            />
+          )}
           <WishButton item={{ productId: p.id, slug: p.slug, name: p.name, price: p.price, image: pickImage(p)?.url ?? null }} className="absolute bottom-3 right-3 z-10" />
           <span aria-hidden className="lady-twinkle pointer-events-none absolute right-4 top-4 text-2xl text-gold">✦</span>
           <span aria-hidden className="lady-twinkle pointer-events-none absolute bottom-6 right-10 text-lg text-white" style={{ animationDelay: "-1.2s" }}>✦</span>
           <span aria-hidden className="lady-twinkle pointer-events-none absolute bottom-12 left-6 text-xl text-pink" style={{ animationDelay: "-2s" }}>✦</span>
           {main && (
-            <span className="absolute left-3 top-3 rounded-full bg-paper px-2.5 py-1.5 text-xs font-bold">
+            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-paper px-2.5 py-1.5 text-xs font-bold">
               {main.kind === "cutout" ? "Studio shot" : main.kind === "lifestyle" ? "Styled shot" : "Real photo"}
             </span>
           )}
@@ -102,6 +112,8 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
           </div>
         )}
       </div>
+
+      {viewer && <ImageViewer images={images} index={img} alt={p.name} onIndex={setImg} onClose={() => setViewer(false)} />}
 
       {/* info */}
       <div className="flex flex-col gap-4">
