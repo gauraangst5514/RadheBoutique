@@ -121,6 +121,7 @@ export default async function Home() {
       name: store.name,
       url: store.siteUrl,
       image: `${store.siteUrl}/opengraph-image`,
+      logo: `${store.siteUrl}/brand/logo.png`,
       telephone: `+${store.whatsapp}`,
       priceRange: "₹29 – ₹999",
       address: {

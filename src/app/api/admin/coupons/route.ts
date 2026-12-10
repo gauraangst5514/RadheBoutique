@@ -16,7 +16,7 @@ const schema = z
     expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
     showOnSite: z.boolean().default(false),
   })
-  .refine((c) => c.kind === "shipping" || c.value > 0, "Enter how much is off")
+  .refine((c) => c.value > 0, "Enter how much is off")
   .refine((c) => c.kind !== "percent" || c.value <= 90, "Percent off can be 90 at most");
 
 export async function POST(req: Request) {

@@ -9,13 +9,18 @@ export const contentType = "image/png";
 
 export default async function OgImage() {
   const anton = await readFile(join(process.cwd(), "assets/anton.woff"));
+  const logo = `data:image/png;base64,${(await readFile(join(process.cwd(), "assets/logo-400.png"))).toString("base64")}`;
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#F6C9D6", color: "#6B1026", fontFamily: "Anton", position: "relative" }}>
         <div style={{ position: "absolute", left: -120, top: -160, width: 520, height: 520, borderRadius: 999, background: "#FF9CC0", opacity: 0.6, display: "flex" }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 72px", width: 760 }}>
-          <div style={{ display: "flex", alignSelf: "flex-start", background: "#6B1026", color: "#F6C9D6", borderRadius: 999, padding: "10px 22px", fontSize: 26, letterSpacing: 4 }}>
-            RADHE BOUTIQUE · NASHIK
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            { }
+            <img src={logo} width={92} height={92} alt="" style={{ borderRadius: 999 }} />
+            <div style={{ display: "flex", background: "#6B1026", color: "#F6C9D6", borderRadius: 999, padding: "10px 22px", fontSize: 26, letterSpacing: 4 }}>
+              RADHE BOUTIQUE · NASHIK
+            </div>
           </div>
           <div style={{ fontSize: 168, lineHeight: 0.88, marginTop: 26, display: "flex" }}>SHINE</div>
           <div style={{ fontSize: 168, lineHeight: 0.88, display: "flex", color: "#C81E63" }}>DAILY</div>

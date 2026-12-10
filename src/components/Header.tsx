@@ -21,9 +21,13 @@ export function Header({ categories }: { categories: typeof allCategories }) {
         <button aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="flex size-11 items-center justify-center rounded-full md:hidden">
           <MenuIcon />
         </button>
-        <Link href="/" className="flex flex-1 flex-col items-center leading-none no-underline md:flex-none md:items-start">
-          <span className="font-serif-italic whitespace-nowrap text-[19px] font-bold text-maroon md:text-[30px]">Radhe Boutique</span>
-          <span className="mt-1 text-[9px] tracking-[.32em] text-[#8A4A62] md:text-[11px]">NASHIK</span>
+        <Link href="/" aria-label="Radhe Boutique, home" className="flex flex-1 items-center justify-center gap-2 no-underline md:flex-none md:justify-start md:gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-400.png" alt="" width={64} height={64} className="size-10 shrink-0 rounded-full md:size-16" />
+          <span className="flex flex-col items-start leading-none">
+            <span className="font-serif-italic whitespace-nowrap text-[17px] font-bold text-maroon md:text-[28px]">Radhe Boutique</span>
+            <span className="mt-1 text-[9px] tracking-[.32em] text-[#8A4A62] md:text-[11px]">NASHIK</span>
+          </span>
         </Link>
         <nav aria-label="Main" className="hidden flex-1 flex-wrap gap-5 text-[15px] font-medium md:flex">
           {categories.map((c) => (

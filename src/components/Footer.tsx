@@ -20,7 +20,11 @@ export function Footer({ categories }: { categories: typeof allCategories }) {
       </div>
       <div className="mx-auto flex max-w-[1320px] flex-wrap justify-between gap-12 px-5 pb-10 pt-[88px] md:px-6">
         <div className="flex max-w-[400px] flex-1 basis-[320px] flex-col gap-3.5">
-          <span className="font-serif-italic text-[30px] font-bold text-blush md:text-[34px]">{store.name}</span>
+          <span className="flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-400.png" alt="" width={84} height={84} className="size-[72px] shrink-0 rounded-full ring-2 ring-blush/40 md:size-[84px]" />
+            <span className="font-serif-italic text-[30px] font-bold text-blush md:text-[34px]">{store.name}</span>
+          </span>
           <p className="m-0 text-[15px] leading-relaxed md:text-base">{store.address}</p>
           <div className="flex flex-wrap gap-3">
             <a href={waLink("Hi Radhe Boutique!")} className="rounded-full bg-blush px-5 py-3 text-[15px] font-bold text-ink no-underline">

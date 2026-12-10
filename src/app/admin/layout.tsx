@@ -11,7 +11,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-screen bg-cream">
       <header className="sticky top-0 z-20 border-b border-line bg-cream/95 backdrop-blur">
         <div className="mx-auto flex max-w-[960px] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3">
-          <Link href="/admin" className="font-display text-[24px] no-underline">RB ADMIN</Link>
+          <Link href="/admin" className="flex items-center gap-2 font-display text-[24px] no-underline">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-400.png" alt="" width={36} height={36} className="size-9 rounded-full" />
+            RB ADMIN
+          </Link>
           {signedIn && (
             <nav aria-label="Admin" className="no-scrollbar -mx-2 flex w-full gap-1 overflow-x-auto text-sm font-bold md:mx-0 md:ml-auto md:w-auto">
               <Link href="/admin" className="rounded-full px-3 py-2.5 no-underline hover:bg-blush">Orders</Link>

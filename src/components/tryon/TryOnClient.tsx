@@ -128,13 +128,18 @@ export function TryOnClient({ product, kind, options, initialVariant }: { produc
     const band = fs * 3.2;
     ctx.fillStyle = "rgba(42,10,24,.78)";
     ctx.fillRect(0, c.height - band, c.width, band);
+    // Shop logo at the left of the band (skipped if it fails to load).
+    const logoSize = band - fs * 0.6;
+    const logo = await loadImage("/brand/logo-400.png").catch(() => null);
+    const textX = logo ? fs * 0.6 + logoSize + fs * 0.6 : fs;
+    if (logo) ctx.drawImage(logo, fs * 0.6, c.height - band + fs * 0.3, logoSize, logoSize);
     ctx.fillStyle = "#FFF7F2";
     ctx.font = `bold ${fs}px sans-serif`;
     let title = `${product.name} · ${rupees(product.price)}`;
-    while (ctx.measureText(title).width > c.width - fs * 2 && title.length > 8) title = title.slice(0, -2);
-    ctx.fillText(title, fs, c.height - band + fs * 1.35);
+    while (ctx.measureText(title).width > c.width - textX - fs && title.length > 8) title = title.slice(0, -2);
+    ctx.fillText(title, textX, c.height - band + fs * 1.35);
     ctx.font = `${Math.round(fs * 0.8)}px sans-serif`;
-    ctx.fillText("Radhe Boutique, Nashik", fs, c.height - band + fs * 2.55);
+    ctx.fillText("Radhe Boutique, Nashik", textX, c.height - band + fs * 2.55);
     setShot(c.toDataURL("image/jpeg", 0.9));
   }
 
@@ -286,4 +291,13 @@ export function TryOnClient({ product, kind, options, initialVariant }: { produc
       )}
     </div>
   );
+}
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
 }
