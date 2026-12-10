@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRightSmall } from "@/components/icons";
 import { store } from "@/config/store";
+import { imgProps } from "@/lib/img";
 
 export interface WallItem {
   slug: string;
@@ -162,7 +163,7 @@ function Tile({ it, small, fill, tabbable, tilt }: { it: WallItem; small?: boole
       style={{ ["--r" as string]: `${tilt * 1.5}deg` }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={it.image} alt={it.name} loading="lazy" className={`block w-full rounded-[17px] object-cover transition-transform duration-500 group-hover:scale-110 ${fill ? "h-full" : small ? "aspect-square" : "aspect-[4/5]"}`} />
+      <img {...imgProps(it.image, fill ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 20vw, 40vw")} alt={it.name} loading="lazy" decoding="async" className={`block w-full rounded-[17px] object-cover transition-transform duration-500 group-hover:scale-110 ${fill ? "h-full" : small ? "aspect-square" : "aspect-[4/5]"}`} />
       <span className={`absolute right-3 top-3 rounded-full bg-maroon font-bold text-blush ${small ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-[13px]"}`}>₹{it.price}</span>
       {(!small || fill) && (
         <span className="absolute inset-x-1.5 bottom-1.5 translate-y-full rounded-b-[17px] bg-gradient-to-t from-black/70 to-transparent px-3 pb-2.5 pt-8 text-[13px] font-bold text-white transition-transform duration-300 group-hover:translate-y-0">

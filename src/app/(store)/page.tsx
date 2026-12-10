@@ -10,6 +10,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductImg, pickImage } from "@/components/ProductImg";
 import type { Product } from "@/lib/types";
 import { canTryOn } from "@/lib/tryon";
+import { imgProps } from "@/lib/img";
 
 export const dynamic = "force-dynamic";
 
@@ -228,7 +229,7 @@ export default async function Home() {
                   style={{ transform: `translateX(${(k - 1) * 62}%) rotate(${(k - 1) * 9}deg) translateY(${k === 1 ? -10 : 8}px)`, zIndex: k === 1 ? 2 : 1 }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={w.image} alt={w.name} loading="lazy" className="aspect-[4/5] w-full rounded-[15px] object-cover" />
+                  <img {...imgProps(w.image, "180px", 384)} alt={w.name} loading="lazy" className="aspect-[4/5] w-full rounded-[15px] object-cover" />
                   <span className="absolute right-3 top-3 rounded-full bg-[#3B1406] px-2.5 py-0.5 text-[12px] font-bold text-[#FFF1DC]">₹{w.price}</span>
                 </Link>
               ))}

@@ -1,4 +1,5 @@
 "use client";
+import { imgProps } from "@/lib/img";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useWishlist } from "@/lib/wishlist";
@@ -25,7 +26,7 @@ export default function WishlistPage() {
                 <Link href={`/p/${i.slug}`} className="block size-full">
                   {i.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={i.image} alt={i.name} className="size-full object-cover" />
+                    <img {...imgProps(i.image, "(min-width: 768px) 25vw, 50vw")} alt={i.name} className="size-full object-cover" />
                   ) : (
                     <span className="placeholder-stripes block size-full" />
                   )}

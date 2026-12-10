@@ -76,6 +76,11 @@ Online stock is separate from the shop counter. Every variant has a SKU so the b
 - Set it up in **Admin → Alerts**: make a bot with @BotFather, add `TELEGRAM_BOT_TOKEN` in Vercel, have each person press Start in the bot, use **Find chat IDs**, put them in `TELEGRAM_CHAT_IDS` (comma-separated), then **Send test alert**. Redeploy after changing either variable.
 - If Telegram is down, the order still goes through; the failure is only logged.
 
+## Faster photos (added 10 Dec 2026)
+
+- Product photos go through Next's image optimiser (`src/lib/img.ts`): each screen gets an AVIF/WebP copy at the size it shows. A 400 KB photo becomes about 13 KB in a grid tile and about 70 KB on a product page. The full-screen viewer still shows the original.
+- Works for our own `/products/` files, Supabase Storage and the supplier CDN (`next.config.ts`). If Vercel's image quota is ever a problem, set `NEXT_PUBLIC_RAW_IMAGES=1` to switch it off.
+
 ## Run it locally
 
 ```bash

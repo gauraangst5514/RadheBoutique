@@ -77,7 +77,7 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
       {/* gallery */}
       <div className="flex flex-col gap-2.5">
         <div className="pd-img group relative aspect-square overflow-hidden rounded-[26px] bg-[#F3E7DF]">
-          <ProductImg p={p} img={main} className="size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110" />
+          <ProductImg p={p} img={main} sizes="(min-width: 768px) 50vw, 100vw" eager className="size-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110" />
           {main && (
             <button
               type="button"
@@ -106,7 +106,7 @@ export function ProductClient({ product: p, siteUrl }: { product: Product; siteU
                 onClick={() => setImg(k)}
                 className={`size-16 overflow-hidden rounded-xl p-0 ${k === img ? "border-[3px] border-pink" : "border border-[#D9B8C4]"}`}
               >
-                <ProductImg p={p} img={im} className="size-full object-cover" />
+                <ProductImg p={p} img={im} sizes="64px" className="size-full object-cover" />
               </button>
             ))}
           </div>

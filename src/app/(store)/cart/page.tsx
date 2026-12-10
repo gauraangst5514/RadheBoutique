@@ -1,4 +1,5 @@
 "use client";
+import { imgProps } from "@/lib/img";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
@@ -51,7 +52,7 @@ export default function CartPage() {
               <Link href={`/p/${i.slug}`} className="size-[84px] shrink-0 overflow-hidden rounded-2xl bg-[#F3E7DF]">
                 {i.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={i.image} alt="" className="size-full object-cover" />
+                  <img {...imgProps(i.image, "96px", 256)} alt="" className="size-full object-cover" />
                 ) : (
                   <span className="placeholder-stripes block size-full" />
                 )}
