@@ -70,6 +70,12 @@ Online stock is separate from the shop counter. Every variant has a SKU so the b
 - **Turn off all** on a batch stops every code in it (for example if a stack of slips goes missing).
 - Run `supabase/vouchers.sql` once on an existing database (after `features.sql`). Until then ordinary offers keep working, and making vouchers shows a message asking for it.
 
+## New-order alerts (added 10 Dec 2026)
+
+- Every new WhatsApp order, and every online payment, is sent to Telegram with the items, any free gift, the customer's name, number and city, and buttons for **Open in Admin** and **WhatsApp customer**.
+- Set it up in **Admin → Alerts**: make a bot with @BotFather, add `TELEGRAM_BOT_TOKEN` in Vercel, have each person press Start in the bot, use **Find chat IDs**, put them in `TELEGRAM_CHAT_IDS` (comma-separated), then **Send test alert**. Redeploy after changing either variable.
+- If Telegram is down, the order still goes through; the failure is only logged.
+
 ## Run it locally
 
 ```bash

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { computeTotals } from "@/lib/pricing";
 import { checkCoupon } from "@/lib/coupons";
+import { notifyOrder } from "@/lib/notify";
 import type { Order, OrderItem, PaymentMethod } from "@/lib/types";
 import { pickImage } from "@/components/ProductImg";
 
@@ -83,14 +84,15 @@ export function stockLines(o: Pick<Order, "items">) {
 export async function finalizePaid(order: Order, paymentId: string) {
   if (order.status === "paid" || order.stockApplied) return order;
   const res = await db.takeStock(stockLines(order));
-  if (res.ok) {
-    return db.updateOrder(order.id, { status: "paid", razorpayPaymentId: paymentId, stockApplied: true });
-  }
-  return db.updateOrder(order.id, {
-    status: "needs_attention",
-    razorpayPaymentId: paymentId,
-    note: "Paid, but stock ran out before payment finished. Call the customer, then refund or offer a swap.",
-  });
+  const updated = res.ok
+    ? await db.updateOrder(order.id, { status: "paid", razorpayPaymentId: paymentId, stockApplied: true })
+    : await db.updateOrder(order.id, {
+        status: "needs_attention",
+        razorpayPaymentId: paymentId,
+        note: "Paid, but stock ran out before payment finished. Call the customer, then refund or offer a swap.",
+      });
+  if (updated) await notifyOrder(updated);
+  return updated;
 }
 
 export function verifyRazorpaySignature(orderId: string, paymentId: string, signature: string) {

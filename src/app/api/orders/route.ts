@@ -4,6 +4,7 @@ import { OrderError, orderRequestSchema, priceCart } from "@/lib/orders";
 import { razorpay, razorpayEnabled } from "@/lib/razorpay";
 import { waLink } from "@/lib/whatsapp";
 import { displayCode, rupees } from "@/lib/pricing";
+import { notifyOrder } from "@/lib/notify";
 import { store } from "@/config/store";
 import { siteUrl } from "@/lib/site";
 
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
 
     // WhatsApp: record the order, the shop confirms it in chat and then marks it confirmed in admin.
     const order = await db.createOrder({ ...base, status: "whatsapp_pending", stockApplied: false });
+    await notifyOrder(order, totals.gift);
     // Full product links, so WhatsApp shows the (first) product's photo as a preview card.
     const site = siteUrl(req);
     const slugs = new Map((await db.getProductsByIds(items.map((i) => i.productId))).map((p) => [p.id, p.slug]));
