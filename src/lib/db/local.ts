@@ -190,6 +190,19 @@ export const localRepo: Repo = {
   async createCoupon(coupon) {
     await tx((db) => void (db.coupons ??= []).unshift(coupon));
   },
+  async createCoupons(list) {
+    await tx((db) => void (db.coupons ??= []).unshift(...list));
+  },
+  async setBatchActive(batch, active) {
+    await tx((db) => {
+      for (const c of db.coupons ?? []) if (c.batch === batch) c.active = active;
+    });
+  },
+  async couponUseCounts() {
+    const out: Record<string, number> = {};
+    for (const o of (await load()).orders) if (o.coupon && o.status !== "cancelled" && o.status !== "pending_payment") out[o.coupon] = (out[o.coupon] ?? 0) + 1;
+    return out;
+  },
   async setCouponActive(code, active) {
     await tx((db) => {
       const c = db.coupons?.find((x) => x.code === code);

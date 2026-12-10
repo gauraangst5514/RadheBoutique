@@ -59,6 +59,11 @@ export interface Repo {
   listCoupons(): Promise<Coupon[]>;
   getCoupon(code: string): Promise<Coupon | null>;
   createCoupon(coupon: Coupon): Promise<void>;
+  /** Insert many codes at once (a printed-voucher batch). */
+  createCoupons(coupons: Coupon[]): Promise<void>;
+  setBatchActive(batch: string, active: boolean): Promise<void>;
+  /** Uses per code, counted the same way as couponUses, in one query. */
+  couponUseCounts(): Promise<Record<string, number>>;
   setCouponActive(code: string, active: boolean): Promise<void>;
   /** Phone numbers of the (not cancelled) orders that used this code, one per order. */
   couponUses(code: string): Promise<string[]>;

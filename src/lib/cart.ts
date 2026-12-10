@@ -22,6 +22,9 @@ interface CartState {
   items: CartItem[];
   coupon: AppliedCoupon | null;
   setCoupon: (coupon: AppliedCoupon | null) => void;
+  /** A code from a scanned voucher, applied as soon as the cart has something in it. */
+  pendingCode: string | null;
+  setPendingCode: (code: string | null) => void;
   add: (item: Omit<CartItem, "qty">, qty?: number) => void;
   setQty: (variantId: string, qty: number) => void;
   remove: (variantId: string) => void;
@@ -34,6 +37,8 @@ export const useCart = create<CartState>()(
       items: [],
       coupon: null,
       setCoupon: (coupon) => set({ coupon }),
+      pendingCode: null,
+      setPendingCode: (pendingCode) => set({ pendingCode }),
       add: (item, qty = 1) => {
         track("cart_add", { productId: item.productId });
         set((s) => {
@@ -60,7 +65,7 @@ export const useCart = create<CartState>()(
           if (gone) track("cart_remove", { productId: gone.productId });
           return { items: s.items.filter((i) => i.variantId !== variantId) };
         }),
-      clear: () => set({ items: [], coupon: null }),
+      clear: () => set({ items: [], coupon: null, pendingCode: null }),
     }),
     { name: "rb-cart-v1" },
   ),

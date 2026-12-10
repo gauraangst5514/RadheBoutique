@@ -85,6 +85,18 @@ function toCoupon(r: any): Coupon {
     showOnSite: r.show_on_site,
     active: r.active,
     createdAt: r.created_at,
+    gift: r.gift ?? null,
+    batch: r.batch ?? null,
+  };
+}
+
+/** Columns for a coupon row. gift and batch are only sent when set, so ordinary offers still save before vouchers.sql has been run. */
+function couponRow(c: Coupon) {
+  return {
+    code: c.code, kind: c.kind, value: c.value, min_order: c.minOrder, max_discount: c.maxDiscount, max_uses: c.maxUses,
+    once_per_phone: c.oncePerPhone, expires_on: c.expiresOn, show_on_site: c.showOnSite, active: c.active,
+    ...(c.gift ? { gift: c.gift } : {}),
+    ...(c.batch ? { batch: c.batch } : {}),
   };
 }
 
@@ -237,12 +249,19 @@ export const supabaseRepo: Repo = {
     return r ? toCoupon(r) : null;
   },
   async createCoupon(c) {
-    check(
-      await sb().from("coupons").insert({
-        code: c.code, kind: c.kind, value: c.value, min_order: c.minOrder, max_discount: c.maxDiscount, max_uses: c.maxUses,
-        once_per_phone: c.oncePerPhone, expires_on: c.expiresOn, show_on_site: c.showOnSite, active: c.active,
-      }),
-    );
+    check(await sb().from("coupons").insert(couponRow(c)));
+  },
+  async createCoupons(list) {
+    check(await sb().from("coupons").insert(list.map(couponRow)));
+  },
+  async setBatchActive(batch, active) {
+    check(await sb().from("coupons").update({ active }).eq("batch", batch));
+  },
+  async couponUseCounts() {
+    const rows = check(await sb().from("orders").select("coupon").not("coupon", "is", null).not("status", "in", "(cancelled,pending_payment)").limit(50000)) as any[];
+    const out: Record<string, number> = {};
+    for (const r of rows) out[r.coupon] = (out[r.coupon] ?? 0) + 1;
+    return out;
   },
   async setCouponActive(code, active) {
     check(await sb().from("coupons").update({ active }).eq("code", code));

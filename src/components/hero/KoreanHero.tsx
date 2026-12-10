@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRightSmall } from "@/components/icons";
+import { store } from "@/config/store";
 
 export interface WallItem {
   slug: string;
@@ -83,7 +84,7 @@ export function KoreanHero({ items, href, startPrice, count, whatsapp }: { items
           </div>
           <ul className="kh-in m-0 hidden list-none gap-5 p-0 text-sm font-bold md:flex" style={{ animationDelay: "320ms" }}>
             <li>✦ From ₹{startPrice}</li>
-            <li>✦ Flat ₹29 shipping</li>
+            <li>✦ Flat ₹{store.shipping.flatFee} shipping</li>
             <li>✦ Order on WhatsApp</li>
           </ul>
         </div>

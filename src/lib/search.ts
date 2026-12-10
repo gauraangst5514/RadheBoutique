@@ -2,9 +2,9 @@ import { categoryName } from "@/config/store";
 import type { Product } from "@/lib/types";
 
 export const PRICE_BANDS = [
-  { id: "u49", label: "Under ₹49", test: (n: number) => n < 49 },
-  { id: "u99", label: "Under ₹99", test: (n: number) => n < 99 },
-  { id: "99up", label: "₹99 and above", test: (n: number) => n >= 99 },
+  { id: "u100", label: "Under ₹100", test: (n: number) => n < 100 },
+  { id: "100-299", label: "₹100–₹299", test: (n: number) => n >= 100 && n < 300 },
+  { id: "300up", label: "₹300 and above", test: (n: number) => n >= 300 },
 ] as const;
 export const SORTS = { new: "Newest", low: "Price: low to high", high: "Price: high to low" } as const;
 

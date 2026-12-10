@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Order, OrderStatus } from "@/lib/types";
-import { rupees } from "@/lib/pricing";
+import { displayCode, rupees } from "@/lib/pricing";
 
 const statusText: Record<OrderStatus, { label: string; cls: string }> = {
   pending_payment: { label: "Waiting for payment", cls: "bg-[#EDE6E9] text-[#4A2A36]" },
@@ -16,7 +16,7 @@ const statusText: Record<OrderStatus, { label: string; cls: string }> = {
   needs_attention: { label: "Needs attention", cls: "bg-[#FBE4E7] text-bad" },
 };
 
-export function OrderCard({ order: o }: { order: Order }) {
+export function OrderCard({ order: o, gift }: { order: Order; gift?: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -48,12 +48,13 @@ export function OrderCard({ order: o }: { order: Order }) {
             {i.qty} × {i.name} <span className="text-muted">({i.variantName})</span>
           </li>
         ))}
+        {gift && <li className="font-bold text-pink">🎁 1 × {gift} <span className="font-normal text-muted">(free gift, pack it too)</span></li>}
       </ul>
       <div className="flex flex-wrap justify-between gap-2 text-sm">
         <span>
           <strong>{o.customer.name}</strong> · <a href={`tel:${phone}`}>{phone}</a> · {o.customer.city} {o.customer.pincode}
         </span>
-        <span className="font-bold">{rupees(o.total)}{o.coupon && <span className="text-ok"> · {o.coupon}</span>}</span>
+        <span className="font-bold">{rupees(o.total)}{o.coupon && <span className="text-ok"> · {displayCode(o.coupon)}</span>}</span>
       </div>
       <details className="text-sm text-[#4A2A36]">
         <summary className="cursor-pointer">Address</summary>

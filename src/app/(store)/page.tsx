@@ -123,7 +123,7 @@ export default async function Home() {
       image: `${store.siteUrl}/opengraph-image`,
       logo: `${store.siteUrl}/brand/logo.png`,
       telephone: `+${store.whatsapp}`,
-      priceRange: "₹29 – ₹999",
+      priceRange: products.length ? `₹${Math.min(...products.map((p) => p.price))} – ₹${Math.max(...products.map((p) => p.price))}` : undefined,
       address: {
         "@type": "PostalAddress",
         streetAddress: "Shop 4028, 4th floor, Roongtha SSRF Mall, next to City Center Mall",

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 // The picture shown when the site is shared on WhatsApp, Instagram, Google etc.
-export const alt = "Radhe Boutique Nashik: trendy jewellery from ₹29";
+export const alt = "Radhe Boutique Nashik: trendy jewellery, shipped across India";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -24,7 +24,7 @@ export default async function OgImage() {
           </div>
           <div style={{ fontSize: 168, lineHeight: 0.88, marginTop: 26, display: "flex" }}>SHINE</div>
           <div style={{ fontSize: 168, lineHeight: 0.88, display: "flex", color: "#C81E63" }}>DAILY</div>
-          <div style={{ fontSize: 40, marginTop: 26, display: "flex", letterSpacing: 1 }}>KOREAN EARRINGS FROM RS.29</div>
+          <div style={{ fontSize: 40, marginTop: 26, display: "flex", letterSpacing: 1 }}>KOREAN · TEMPLE · ANTI-TARNISH</div>
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
           <div style={{ width: 330, height: 440, borderRadius: "999px 999px 24px 24px", background: "#6B1026", border: "6px solid #E9B949", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#F6C9D6" }}>

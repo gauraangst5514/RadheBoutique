@@ -61,6 +61,15 @@ Online stock is separate from the shop counter. Every variant has a SKU so the b
 - Admin login locks for 15 minutes after 5 wrong tries from one connection (100 in total). Run `supabase/security.sql` once; without it the count is kept per server instance only.
 - Admin → Products has **Copy into our storage** for photos still on the supplier's site.
 
+## Printed vouchers (added 10 Dec 2026)
+
+- **Admin → Offers → Printed vouchers:** make a batch of single-use codes (up to 500 at a time), either **₹ off** or a **free gift**, with a minimum order and a last day. It opens an A4 sheet straight away: 10 vouchers per page, each with its own code (like `RB-K7M3-9QXA`) and a QR code. Print at 100% scale and cut along the dashed lines. Used codes are left off when a batch is printed again.
+- **Scanning the QR** opens radheboutique.in with the code saved. It applies by itself in the cart, and waits if the cart is below the minimum order.
+- **Free gift:** shows in the cart and the WhatsApp message as a ₹0 line, and on the admin order card as "🎁 1 × <gift> (free gift, pack it too)". Ordinary offers can be a free gift too.
+- Each code works once. It counts as used when the order is placed; cancel the order to free it. Codes skip look-alike characters (0/O, 1/I/L, 5/S) and can be typed with or without dashes.
+- **Turn off all** on a batch stops every code in it (for example if a stack of slips goes missing).
+- Run `supabase/vouchers.sql` once on an existing database (after `features.sql`). Until then ordinary offers keep working, and making vouchers shows a message asking for it.
+
 ## Run it locally
 
 ```bash
@@ -104,5 +113,5 @@ src/components/hero/  3D hero (Hero.tsx + stage.ts)
 src/config/store.ts   shop settings, categories, combos
 src/lib/db/           data layer (supabase.ts for live, local.ts for demo)
 src/lib/pipeline.ts   background removal + AI listing drafts
-supabase/             schema.sql, seed.sql
+supabase/             schema.sql, seed.sql, and one-off migrations (features.sql, vouchers.sql, …)
 ```

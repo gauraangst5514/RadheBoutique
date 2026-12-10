@@ -8,8 +8,8 @@ export const metadata = { title: "Admin", robots: { index: false, follow: false 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const signedIn = await isAdmin();
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-20 border-b border-line bg-cream/95 backdrop-blur">
+    <div className="min-h-screen bg-cream print:bg-white">
+      <header className="sticky top-0 z-20 border-b print:hidden border-line bg-cream/95 backdrop-blur">
         <div className="mx-auto flex max-w-[960px] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2 font-display text-[24px] no-underline">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -36,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </p>
         )}
       </header>
-      <div className="mx-auto max-w-[960px] px-4 pb-24 pt-5">{children}</div>
+      <div className="mx-auto max-w-[960px] px-4 pb-24 pt-5 print:max-w-none print:p-0">{children}</div>
     </div>
   );
 }

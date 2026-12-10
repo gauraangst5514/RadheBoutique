@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { OrderError, orderRequestSchema, priceCart } from "@/lib/orders";
 import { razorpay, razorpayEnabled } from "@/lib/razorpay";
 import { waLink } from "@/lib/whatsapp";
-import { rupees } from "@/lib/pricing";
+import { displayCode, rupees } from "@/lib/pricing";
 import { store } from "@/config/store";
 import { siteUrl } from "@/lib/site";
 
@@ -71,7 +71,8 @@ export async function POST(req: Request) {
       `Hi Radhe Boutique! Order ${order.number}\n` +
       items.map((i) => `• ${i.name} (${i.variantName}) × ${i.qty} – ${rupees(i.unitPrice * i.qty)}${link(i.productId)}`).join("\n") +
       (totals.discount - totals.couponDiscount ? `\nCombo discount: −${rupees(totals.discount - totals.couponDiscount)}` : "") +
-      (totals.couponApplied ? `\nCode ${totals.couponApplied}${totals.couponDiscount ? `: −${rupees(totals.couponDiscount)}` : ": free shipping"}` : "") +
+      (totals.couponApplied ? `\nCode ${displayCode(totals.couponApplied)}${totals.couponDiscount ? `: −${rupees(totals.couponDiscount)}` : ""}` : "") +
+      (totals.gift ? `\n🎁 Free gift: ${totals.gift} – ₹0` : "") +
       `\nShipping: ${totals.shipping ? rupees(totals.shipping) : "Free"}` +
       `\nTotal: ${rupees(totals.total)}\n\n${customer.name}, ${customer.phone}\n${customer.address}, ${customer.city}, ${customer.state} ${customer.pincode}`;
     return NextResponse.json({ orderId: order.id, whatsappUrl: waLink(text) });

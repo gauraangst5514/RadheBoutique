@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { categories, type CategorySlug } from "@/config/store";
+import { categories, store, type CategorySlug } from "@/config/store";
 import { ShopGrid } from "../ShopGrid";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   if (!c) return { title: "Shop" };
   return {
     title: `${c.name} in Nashik – ${c.blurb}`,
-    description: `Shop ${c.name.toLowerCase()} online at Radhe Boutique, Nashik. ${c.blurb}. Order on WhatsApp, flat ₹29 shipping across India.`,
+    description: `Shop ${c.name.toLowerCase()} online at Radhe Boutique, Nashik. ${c.blurb}. Order on WhatsApp, flat ₹${store.shipping.flatFee} shipping across India.`,
     alternates: { canonical: `/shop/${c.slug}` },
     openGraph: { url: `/shop/${c.slug}`, title: `${c.name} | Radhe Boutique Nashik` },
   };

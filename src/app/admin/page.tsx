@@ -14,11 +14,14 @@ const TODO = ["needs_attention", "whatsapp_pending", "paid", "cod_confirmed", "c
 
 export default async function AdminHome() {
   await requireAdminPage();
-  const [orders, products, restock] = await Promise.all([
+  const [orders, products, restock, coupons] = await Promise.all([
     db.listOrders(500),
     db.listProducts({ includeInactive: true }),
     db.listRestockRequests(),
+    db.listCoupons().catch(() => []),
   ]);
+  // Free gifts from gift codes, so they get packed with the order.
+  const gifts = Object.fromEntries(coupons.filter((c) => c.kind === "gift").map((c) => [c.code, c.gift || "Free gift"]));
 
   // Day boundaries in India time.
   const ist = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
@@ -79,7 +82,7 @@ export default async function AdminHome() {
         {orders.length === 0 ? (
           <p className="text-muted">No orders yet. They&apos;ll appear here as soon as someone checks out.</p>
         ) : (
-          <OrdersBoard orders={orders} />
+          <OrdersBoard orders={orders} gifts={gifts} />
         )}
       </section>
     </div>

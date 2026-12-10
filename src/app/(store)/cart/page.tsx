@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { computeTotals, rupees } from "@/lib/pricing";
+import { computeTotals, displayCode, rupees } from "@/lib/pricing";
 import { store } from "@/config/store";
 import { TrashIcon } from "@/components/icons";
 import { Bow, Heart, Jhumka, Ring } from "@/components/motion/Jewels";
@@ -80,9 +80,10 @@ export default function CartPage() {
       <aside className="flex h-fit flex-col gap-3 rounded-[24px] border border-line bg-paper p-5 md:sticky md:top-6">
         <Row label="Subtotal" value={rupees(totals.subtotal)} />
         {totals.discount - totals.couponDiscount > 0 && <Row label="Combo discount" value={`−${rupees(totals.discount - totals.couponDiscount)}`} accent />}
-        {totals.couponDiscount > 0 && <Row label={`Code ${totals.couponApplied}`} value={`−${rupees(totals.couponDiscount)}`} accent />}
+        {totals.couponDiscount > 0 && <Row label={`Code ${displayCode(totals.couponApplied!)}`} value={`−${rupees(totals.couponDiscount)}`} accent />}
+        {totals.gift && <Row label={`🎁 Free gift: ${totals.gift}`} value="₹0" accent />}
         <CouponBox />
-        {coupon && !totals.couponApplied && <p className="m-0 text-sm font-bold text-bad">Add {rupees(coupon.minOrder - (totals.subtotal - totals.discount))} more to use {coupon.code}.</p>}
+        {coupon && !totals.couponApplied && <p className="m-0 text-sm font-bold text-bad">Add {rupees(coupon.minOrder - (totals.subtotal - totals.discount))} more to use {displayCode(coupon.code)}.</p>}
         {totals.bundleNotes.map((n) => (
           <p key={n} className="m-0 rounded-xl bg-[#FDEBD9] px-3 py-2 text-sm font-bold text-[#7A3A06]">{n}</p>
         ))}

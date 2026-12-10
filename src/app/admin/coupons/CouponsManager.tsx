@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Coupon } from "@/lib/types";
 
 const input = "min-h-12 w-full rounded-xl border border-[#D9B8C4] bg-white px-3.5 text-base";
-const blank = { code: "", kind: "percent", value: "10", minOrder: "", maxDiscount: "", maxUses: "", expiresOn: "", oncePerPhone: false, showOnSite: true };
+const blank = { code: "", kind: "percent", value: "10", gift: "", minOrder: "", maxDiscount: "", maxUses: "", expiresOn: "", oncePerPhone: false, showOnSite: true };
 
 export function CouponsManager({ coupons }: { coupons: (Coupon & { label: string; uses: number })[] }) {
   const router = useRouter();
@@ -30,7 +30,8 @@ export function CouponsManager({ coupons }: { coupons: (Coupon & { label: string
           send("POST", {
             code: f.code,
             kind: f.kind,
-            value: f.kind === "shipping" ? 0 : Number(f.value),
+            value: f.kind === "gift" ? 0 : Number(f.value),
+            gift: f.kind === "gift" ? f.gift : null,
             minOrder: Number(f.minOrder || 0),
             maxDiscount: f.kind === "percent" ? num(f.maxDiscount) : null,
             maxUses: num(f.maxUses),
@@ -45,9 +46,14 @@ export function CouponsManager({ coupons }: { coupons: (Coupon & { label: string
           <select value={f.kind} onChange={set("kind")} className={input}>
             <option value="percent">Percent off</option>
             <option value="flat">₹ off</option>
+            <option value="gift">Free gift</option>
           </select>
         </Field>
-        {f.kind !== "shipping" && <Field label={f.kind === "percent" ? "Percent" : "Rupees off"}><input required type="number" min={1} value={f.value} onChange={set("value")} className={input} /></Field>}
+        {f.kind === "gift" ? (
+          <Field label="The gift"><input required maxLength={60} value={f.gift} onChange={set("gift")} placeholder="Pearl studs" className={input} /></Field>
+        ) : (
+          <Field label={f.kind === "percent" ? "Percent" : "Rupees off"}><input required type="number" min={1} value={f.value} onChange={set("value")} className={input} /></Field>
+        )}
         {f.kind === "percent" && <Field label="Max ₹ off (optional)"><input type="number" min={1} value={f.maxDiscount} onChange={set("maxDiscount")} className={input} /></Field>}
         <Field label="Minimum order ₹"><input type="number" min={0} value={f.minOrder} onChange={set("minOrder")} className={input} /></Field>
         <Field label="Total uses (optional)"><input type="number" min={1} value={f.maxUses} onChange={set("maxUses")} className={input} /></Field>

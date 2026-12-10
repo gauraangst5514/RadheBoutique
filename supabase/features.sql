@@ -1,7 +1,9 @@
 -- Coupons and customer reviews. Run once in the Supabase SQL editor (safe to re-run).
 create table if not exists coupons (
   code           text primary key,
-  kind           text not null check (kind in ('percent','flat','shipping')),
+  kind           text not null check (kind in ('percent','flat','shipping','gift')),
+  gift           text,                 -- what the free gift is, for kind 'gift'
+  batch          text,                 -- printed-voucher batch; null for ordinary offers
   value          numeric(10,2) not null default 0,
   min_order      numeric(10,2) not null default 0,
   max_discount   numeric(10,2),

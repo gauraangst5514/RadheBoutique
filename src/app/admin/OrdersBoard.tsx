@@ -13,7 +13,7 @@ const TABS = [
 ] as const;
 
 /** Orders with a search box (name, phone, order number, product) and status tabs with counts. */
-export function OrdersBoard({ orders }: { orders: Order[] }) {
+export function OrdersBoard({ orders, gifts = {} }: { orders: Order[]; gifts?: Record<string, string> }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("todo");
   const [q, setQ] = useState("");
 
@@ -61,7 +61,7 @@ export function OrdersBoard({ orders }: { orders: Order[] }) {
       ) : (
         <div className="flex flex-col gap-3">
           {shown.map((o) => (
-            <OrderCard key={o.id} order={o} />
+            <OrderCard key={o.id} order={o} gift={o.coupon ? gifts[o.coupon] : null} />
           ))}
         </div>
       )}

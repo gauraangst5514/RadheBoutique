@@ -110,8 +110,12 @@ export interface RestockRequest {
 
 export interface Coupon {
   code: string;
-  kind: "percent" | "flat" | "shipping";
+  kind: "percent" | "flat" | "shipping" | "gift";
   value: number;
+  /** What the free gift is, for kind "gift" (e.g. "Pearl studs"). */
+  gift: string | null;
+  /** Printed-voucher batch this code belongs to; null for ordinary offers. */
+  batch: string | null;
   minOrder: number;
   maxDiscount: number | null;
   maxUses: number | null;
@@ -122,7 +126,7 @@ export interface Coupon {
   createdAt: string;
 }
 
-export type AppliedCoupon = Pick<Coupon, "code" | "kind" | "value" | "minOrder" | "maxDiscount">;
+export type AppliedCoupon = Pick<Coupon, "code" | "kind" | "value" | "minOrder" | "maxDiscount"> & { gift?: string | null };
 
 export interface Review {
   id: string;

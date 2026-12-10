@@ -59,7 +59,7 @@ export type CategorySlug =
   | "hair-accessories";
 
 export const categories: { slug: CategorySlug; name: string; blurb: string }[] = [
-  { slug: "korean-earrings", name: "Korean Earrings", blurb: "Trendy, from ₹29" },
+  { slug: "korean-earrings", name: "Korean Earrings", blurb: "Trendy and lightweight" },
   { slug: "anti-tarnish", name: "Anti-Tarnish", blurb: "Stays golden, daily wear" },
   { slug: "earrings", name: "Earrings", blurb: "Kashmiri, kundan, jhumkas" },
   { slug: "necklace-sets", name: "Necklace Sets", blurb: "Chokers and sets" },

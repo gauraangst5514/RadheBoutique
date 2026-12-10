@@ -24,7 +24,7 @@ export const orderRequestSchema = z.object({
     .max(30),
   method: z.enum(["razorpay", "cod", "whatsapp"]),
   customer: customerSchema,
-  coupon: z.string().trim().max(20).optional(),
+  coupon: z.string().trim().max(30).optional(),
 });
 
 export type OrderRequest = z.infer<typeof orderRequestSchema>;

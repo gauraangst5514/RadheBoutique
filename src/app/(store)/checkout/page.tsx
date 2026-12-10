@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { track } from "@/lib/track";
 import { FIELDS } from "@/lib/analytics";
-import { computeTotals, rupees } from "@/lib/pricing";
+import { computeTotals, displayCode, rupees } from "@/lib/pricing";
 import { CouponBox } from "@/components/CouponBox";
 import type { PaymentMethod } from "@/lib/types";
 
@@ -190,7 +190,8 @@ export default function CheckoutPage() {
         <div className="flex flex-col gap-1.5 border-t border-line pt-3 text-[15px]">
           <div className="flex justify-between"><span>Subtotal</span><span>{rupees(totals.subtotal)}</span></div>
           {totals.discount - totals.couponDiscount > 0 && <div className="flex justify-between font-bold text-ok"><span>Combo discount</span><span>−{rupees(totals.discount - totals.couponDiscount)}</span></div>}
-          {totals.couponDiscount > 0 && <div className="flex justify-between font-bold text-ok"><span>Code {totals.couponApplied}</span><span>−{rupees(totals.couponDiscount)}</span></div>}
+          {totals.couponDiscount > 0 && <div className="flex justify-between font-bold text-ok"><span>Code {displayCode(totals.couponApplied!)}</span><span>−{rupees(totals.couponDiscount)}</span></div>}
+          {totals.gift && <div className="flex justify-between font-bold text-ok"><span>🎁 Free gift: {totals.gift}</span><span>₹0</span></div>}
           <div className="flex justify-between"><span>Shipping</span><span>{totals.shipping ? rupees(totals.shipping) : "Free"}</span></div>
           {totals.codFee > 0 && <div className="flex justify-between"><span>COD charge</span><span>{rupees(totals.codFee)}</span></div>}
           <div className="flex justify-between pt-1 text-lg font-bold"><span>Total</span><span>{rupees(totals.total)}</span></div>

@@ -16,6 +16,8 @@ export interface Totals {
   bundleNotes: string[];
   couponDiscount: number; // included in `discount`
   couponApplied: string | null;
+  /** Free gift from a gift voucher, packed with the order at ₹0. */
+  gift: string | null;
 }
 
 /** Same maths on the client (display) and the server (what we actually charge). */
@@ -53,10 +55,16 @@ export function computeTotals(lines: PricedLine[], method: PaymentMethod = "razo
   if (usable?.kind === "percent") couponDiscount = Math.min(Math.floor((afterDeals * usable.value) / 100), usable.maxDiscount ?? Infinity);
   if (usable?.kind === "flat") couponDiscount = Math.min(usable.value, afterDeals);
   discount += couponDiscount;
+  const gift = usable?.kind === "gift" ? usable.gift || "Free gift" : null;
   const codFee = method === "cod" ? store.codFee : 0;
-  return { subtotal, discount, shipping, codFee, total: subtotal - discount + shipping + codFee, bundleNotes, couponDiscount, couponApplied: usable?.code ?? null };
+  return { subtotal, discount, shipping, codFee, total: subtotal - discount + shipping + codFee, bundleNotes, couponDiscount, couponApplied: usable?.code ?? null, gift };
 }
 
 export function rupees(n: number) {
   return "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+/** Voucher codes print as RB-K7M3-9QXA; ordinary offer codes show as typed. */
+export function displayCode(code: string) {
+  return /^RB[A-Z0-9]{8}$/.test(code) ? `${code.slice(0, 2)}-${code.slice(2, 6)}-${code.slice(6)}` : code;
 }
